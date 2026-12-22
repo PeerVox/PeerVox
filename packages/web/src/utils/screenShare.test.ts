@@ -102,6 +102,8 @@ beforeEach(() => {
       mode: 'gaming',
       customBitrateKbps: 18_000,
       shareAudio: true,
+      audioScope: 'all',
+      audioApps: [],
       codec: 'vp9',
     },
   });

@@ -363,7 +363,7 @@ describe('the instance hosting the call', () => {
     vi.spyOn(useSettingsStore.getState(), 'fetchStreamingLimitsFor').mockResolvedValue(undefined);
     useSettingsStore.setState({ streamingLimitsByOrigin: {} });
     useVoiceStore.setState({
-      screenShareConfig: { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, codec: 'vp9' },
+      screenShareConfig: { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, audioScope: 'all', audioApps: [], codec: 'vp9' },
     });
     const { result } = renderHook(() => useLiveKit());
     await act(async () => { await result.current.connect('channel'); });

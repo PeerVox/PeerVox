@@ -17,6 +17,16 @@ export interface ScreenShareConfig {
   mode: 'gaming' | 'text';
   customBitrateKbps: number | null;
   shareAudio: boolean;
+  /**
+   * What the system-audio capture carries: `'all'` (every app except
+   * Backspace) or `'apps'` (only the apps in `audioApps`). Only the desktop
+   * app on Linux/PipeWire can tell apps apart; elsewhere the capture is the
+   * whole mix and the choice is ignored, so the preference is kept as the
+   * user's and never rewritten by a platform that cannot honour it.
+   */
+  audioScope: 'all' | 'apps';
+  /** The apps an `'apps'` scope carries, by PipeWire identity. Empty means no app is picked. */
+  audioApps: SystemAudioApp[];
   codec: 'vp9' | 'h264';
 }
 
@@ -395,7 +405,7 @@ export const useVoiceStore = create<VoiceState>()(
       focusedParticipantId: null,
       voiceLayout: 'stage',
       tileArrangement: EMPTY_ARRANGEMENT,
-      screenShareConfig: { height: 720, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: !isElectron(), codec: 'vp9' },
+      screenShareConfig: { height: 720, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: !isElectron(), audioScope: 'all', audioApps: [], codec: 'vp9' },
       lastScreenShareSourceId: null,
       participantVolumes: new Map(),
       setParticipantVolume: (userId, volume) => {
@@ -1026,7 +1036,7 @@ export const useVoiceStore = create<VoiceState>()(
     }),
     {
       name: 'backspace-voice-settings',
-      version: 14,
+      version: 15,
       migrate: (persistedState: any, version: number) => {
         if (version === 0) {
           persistedState.streamAttenuationEnabled = false;
@@ -1093,6 +1103,14 @@ export const useVoiceStore = create<VoiceState>()(
           // spread replaces the defaults wholesale rather than filling them in.
           if (persistedState.screenShareConfig) {
             persistedState.screenShareConfig.codec = 'vp9';
+          }
+        }
+        if (version < 15) {
+          // The audio source choice: every existing user shares the whole
+          // system, which is what the toggle alone meant before.
+          if (persistedState.screenShareConfig) {
+            persistedState.screenShareConfig.audioScope = 'all';
+            persistedState.screenShareConfig.audioApps = [];
           }
         }
         return persistedState;
@@ -1169,6 +1187,19 @@ export const useVoiceStore = create<VoiceState>()(
         merged.voiceGateThresholdDb = typeof persistedState?.voiceGateThresholdDb === 'number'
           ? clampThresholdDb(persistedState.voiceGateThresholdDb)
           : currentState.voiceGateThresholdDb;
+        // A hand-edited or corrupted audio scope must not leave the capture
+        // with a scope it cannot honour; the default is the whole system.
+        const persistedConfig = persistedState?.screenShareConfig;
+        if (persistedConfig) {
+          persistedConfig.audioScope = persistedConfig.audioScope === 'apps' ? 'apps' : 'all';
+          persistedConfig.audioApps = Array.isArray(persistedConfig.audioApps)
+            ? persistedConfig.audioApps.filter((app: unknown): app is SystemAudioApp =>
+                !!app && typeof app === 'object'
+                && typeof (app as SystemAudioApp).name === 'string'
+                && !!((app as SystemAudioApp).match && typeof (app as SystemAudioApp).match === 'object'),
+              )
+            : [];
+        }
         return merged;
       },
     }

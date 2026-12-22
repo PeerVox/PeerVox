@@ -107,8 +107,9 @@ contextBridge.exposeInMainWorld('backspace', {
   // itself; an older client passes nothing and gets the loopback's answer.
   getSystemAudioCapability: (usesAppSource?: boolean) =>
     ipcRenderer.invoke('get-system-audio-capability', usesAppSource === true),
-  startSystemAudio: () => ipcRenderer.invoke('system-audio-start'),
+  startSystemAudio: (scope?: unknown) => ipcRenderer.invoke('system-audio-start', scope),
   stopSystemAudio: () => ipcRenderer.invoke('system-audio-stop'),
+  listSystemAudioApps: () => ipcRenderer.invoke('system-audio-list-apps'),
   setScreenShareAudioPreference: (shareAudio: boolean) => {
     ipcRenderer.send('screen-share-audio-preference', shareAudio);
   },

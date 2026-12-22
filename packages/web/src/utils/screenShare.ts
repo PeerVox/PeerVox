@@ -10,7 +10,11 @@ import { useUIStore } from '../stores/uiStore';
 import { openScreenShareSetup } from '../stores/screenShareSetupStore';
 import i18n from '../i18n';
 import { isElectron, getElectronAPI } from '../platform/platform';
-import { acquireAppExcludedSystemAudio } from './systemAudioSource';
+import {
+  acquireAppExcludedSystemAudio,
+  relinkSystemAudioScope,
+  currentSystemAudioScope,
+} from './systemAudioSource';
 import type { InstanceStreamingLimits } from '@backspace/shared';
 import {
   STANDARD_RESOLUTIONS, STANDARD_FRAMERATES, WIDTH_MAP,
@@ -350,7 +354,8 @@ export async function stageScreenCapture(): Promise<MediaStream> {
   }
   try {
     // Where the desktop app can build the system audio without PeerVox's own
-    // playback, that track stands in for the loopback one.
+    // playback, that track stands in for the loopback one, carrying the scope
+    // the user picked (all apps, or only the selected ones).
     const ownFree = config.shareAudio ? await acquireAppExcludedSystemAudio() : null;
     let stream: MediaStream;
     try {
@@ -468,7 +473,9 @@ export async function publishScreenShare(
   if (!videoTrack || videoTrack.readyState !== 'live') return false;
   const capturedAudio = stream.getAudioTracks().find((t) => t.readyState === 'live') ?? null;
   // The toggle as it stands now, not as it stood at capture: audio captured
-  // before the user turned System Audio off is not sent.
+  // before the user turned System Audio off is not sent. The scope is the
+  // same: a scope change while staging re-links the source, so the track
+  // already holds the scope as it stands now.
   const audioToPublish = config.shareAudio ? capturedAudio : null;
   const source: LiveSource | null = options.sourceId
     ? { id: options.sourceId, pickerMode: options.pickerMode ?? null }
@@ -502,6 +509,7 @@ export async function publishScreenShare(
     // A published share is settled: nothing is left to wait for.
     _reconnectingRoom = null;
     if (capturedAudio && !audioToPublish) setAsideScreenShareAudio(capturedAudio);
+    _liveAudioScope = audioToPublish ? currentSystemAudioScope() : null;
     useVoiceStore.setState({
       isScreenSharing: true,
       screenShareAudio: audioToPublish ? 'published' : idleScreenShareAudioState(),
@@ -603,7 +611,11 @@ export async function republishScreenShare(room: Room): Promise<void> {
 // The toggle used to be read only when the capture was taken, so changing it
 // mid-stream did nothing. `syncScreenShareAudio` makes the publication follow
 // it, driven by the screenShareConfig effect in useLiveKit, without touching
-// the video publication:
+// the video publication. The audio source (all apps, or only the selected
+// ones) follows the same way: where the audio came from the desktop app's
+// source, a scope change re-links the source in place and the track keeps
+// playing with the new scope; a loopback capture cannot tell apps apart, so
+// its scope stays the whole mix.
 //
 //   off: the ScreenShareAudio publication is withdrawn. On the desktop app,
 //        which can capture loopback audio again without a prompt, the track is
@@ -631,6 +643,8 @@ interface LiveSource {
 let _liveSource: LiveSource | null = null;
 /** Audio captured for the live share, withdrawn by the toggle, kept only where it cannot be captured again. */
 let _heldAudio: MediaStreamTrack | null = null;
+/** The scope the live share's audio was captured with, when it came from the app source. */
+let _liveAudioScope: SystemAudioScope | null = null;
 /** Bumped when a share ends, so a capture that lands afterwards is dropped. */
 let _audioGeneration = 0;
 
@@ -697,6 +711,7 @@ function endScreenShareAudio(room: Room): void {
   _audioGeneration++;
   _heldAudio?.stop();
   _heldAudio = null;
+  _liveAudioScope = null;
   _liveSource = null;
   useVoiceStore.setState({ screenShareAudio: null });
   const pub = room.localParticipant.getTrackPublication(Track.Source.ScreenShareAudio);
@@ -791,6 +806,14 @@ export async function syncScreenShareAudio(room: Room): Promise<void> {
 
   if (pub?.track) {
     if (wanted) {
+      // A scope change while the audio is out re-links the source in place:
+      // the track keeps playing, with the new scope. Where the audio came
+      // from a loopback capture the scope cannot be honoured, so nothing
+      // changes and the switch keeps reading on.
+      if (_liveAudioScope) {
+        await relinkSystemAudioScope();
+        _liveAudioScope = currentSystemAudioScope();
+      }
       setScreenShareAudioState('published');
       return;
     }
@@ -799,11 +822,13 @@ export async function syncScreenShareAudio(room: Room): Promise<void> {
     await room.localParticipant.unpublishTrack(pub.track, canCaptureAgain);
     const kept = canCaptureAgain ? null : liveOrNull(mediaTrack);
     if (kept) setAsideScreenShareAudio(kept);
+    _liveAudioScope = null;
     setScreenShareAudioState(idleScreenShareAudioState());
     return;
   }
 
   if (!wanted) {
+    _liveAudioScope = null;
     setScreenShareAudioState(idleScreenShareAudioState());
     return;
   }
@@ -813,6 +838,7 @@ export async function syncScreenShareAudio(room: Room): Promise<void> {
     _heldAudio = null;
     try {
       await publishScreenShareAudioTrack(room, held);
+      _liveAudioScope = currentSystemAudioScope();
       setScreenShareAudioState('published');
     } catch (err) {
       setAsideScreenShareAudio(held);
@@ -849,11 +875,13 @@ export async function syncScreenShareAudio(room: Room): Promise<void> {
   // Turned off again meanwhile: not sent, and on the desktop app not kept.
   if (!useVoiceStore.getState().screenShareConfig.shareAudio) {
     setAsideScreenShareAudio(track);
+    _liveAudioScope = null;
     setScreenShareAudioState(idleScreenShareAudioState());
     return;
   }
   try {
     await publishScreenShareAudioTrack(room, track);
+    _liveAudioScope = currentSystemAudioScope();
     setScreenShareAudioState('published');
   } catch (err) {
     track.stop();
@@ -876,6 +904,7 @@ export function handleScreenShareAudioUnpublished(room: Room): void {
     _reconnectingRoom = room;
     return;
   }
+  _liveAudioScope = null;
   setScreenShareAudioState(idleScreenShareAudioState());
 }
 

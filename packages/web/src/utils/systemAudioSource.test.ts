@@ -3,14 +3,36 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const api = vi.hoisted(() => ({
   startSystemAudio: vi.fn(),
   stopSystemAudio: vi.fn(),
+  listSystemAudioApps: vi.fn(),
 }));
-const platform = vi.hoisted(() => ({ getElectronAPI: vi.fn() }));
+const platform = vi.hoisted(() => ({ getElectronAPI: vi.fn(), isElectron: () => false }));
 vi.mock('../platform/platform', () => platform);
+vi.mock('../audio/AudioManager', () => ({
+  AudioManager: { getInstance: () => ({ setInputVolume: vi.fn() }) },
+}));
 
-import { isAppSystemAudioSource, userDevicesSignature } from './systemAudioSource';
+import { isAppSystemAudioSource, userDevicesSignature } from './systemAudioSourcePure';
 
 // The module keeps the shared-link count between calls; each test gets a fresh copy.
 let acquireAppExcludedSystemAudio: typeof import('./systemAudioSource').acquireAppExcludedSystemAudio;
+let currentSystemAudioScope: typeof import('./systemAudioSource').currentSystemAudioScope;
+let listSystemAudioApps: typeof import('./systemAudioSource').listSystemAudioApps;
+let relinkSystemAudioScope: typeof import('./systemAudioSource').relinkSystemAudioScope;
+let systemAudioScopeChanged: typeof import('./systemAudioSource').systemAudioScopeChanged;
+let useVoiceStore: typeof import('../stores/voiceStore').useVoiceStore;
+
+const CHROME: SystemAudioApp = {
+  match: { 'application.process.binary': 'chrome', 'application.name': 'Google Chrome' },
+  name: 'Google Chrome',
+};
+const SPOTIFY: SystemAudioApp = {
+  match: { 'application.process.binary': 'spotify', 'application.name': 'Spotify' },
+  name: 'Spotify',
+};
+
+function setScope(audioScope: 'all' | 'apps', audioApps: SystemAudioApp[] = []): void {
+  useVoiceStore.getState().setScreenShareConfig({ audioScope, audioApps });
+}
 
 /**
  * #358: on the Linux desktop app the system audio of a share is the virtual
@@ -36,10 +58,21 @@ function stubMedia(devices: Array<Partial<MediaDeviceInfo>>, track: MediaStreamT
 
 beforeEach(async () => {
   vi.resetModules();
-  ({ acquireAppExcludedSystemAudio } = await import('./systemAudioSource'));
+  ({
+    acquireAppExcludedSystemAudio,
+    currentSystemAudioScope,
+    listSystemAudioApps,
+    relinkSystemAudioScope,
+    systemAudioScopeChanged,
+  } = await import('./systemAudioSource'));
+  ({ useVoiceStore } = await import('../stores/voiceStore'));
   api.startSystemAudio.mockReset();
   api.stopSystemAudio.mockReset().mockResolvedValue(undefined);
+  api.listSystemAudioApps.mockReset();
   platform.getElectronAPI.mockReset().mockReturnValue(api);
+  useVoiceStore.setState({
+    screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, audioScope: 'all', audioApps: [] },
+  });
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 
@@ -186,6 +219,64 @@ describe('acquireAppExcludedSystemAudio', () => {
     stubMedia([{ kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'v' }], first.track);
     await Promise.all([acquireAppExcludedSystemAudio(), acquireAppExcludedSystemAudio()]);
     expect(api.startSystemAudio).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('audio scope', () => {
+  it('is all apps by default, and the selected apps when picked', () => {
+    expect(currentSystemAudioScope()).toEqual({ kind: 'all' });
+    setScope('apps', [CHROME]);
+    expect(currentSystemAudioScope()).toEqual({ kind: 'apps', apps: [CHROME] });
+    // An apps scope with nothing picked carries everything, not nothing.
+    setScope('apps', []);
+    expect(currentSystemAudioScope()).toEqual({ kind: 'all' });
+  });
+
+  it('detects kind and membership changes, ignoring order', () => {
+    expect(systemAudioScopeChanged({ kind: 'all' }, { kind: 'all' })).toBe(false);
+    expect(systemAudioScopeChanged({ kind: 'all' }, { kind: 'apps', apps: [CHROME] })).toBe(true);
+    expect(systemAudioScopeChanged({ kind: 'apps', apps: [CHROME, SPOTIFY] }, { kind: 'apps', apps: [SPOTIFY, CHROME] })).toBe(false);
+    expect(systemAudioScopeChanged({ kind: 'apps', apps: [CHROME] }, { kind: 'apps', apps: [CHROME, SPOTIFY] })).toBe(true);
+  });
+
+  it('starts the source with the selected apps', async () => {
+    api.startSystemAudio.mockResolvedValue({ ok: true, label: 'vencord-screen-share' });
+    const { track } = fakeTrack();
+    stubMedia([{ kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'v' }], track);
+    setScope('apps', [CHROME]);
+    expect(await acquireAppExcludedSystemAudio()).toBe(track);
+    expect(api.startSystemAudio).toHaveBeenCalledWith({ kind: 'apps', apps: [CHROME] });
+  });
+
+  it('re-links with the new scope while the source is held, and not when unchanged', async () => {
+    api.startSystemAudio.mockResolvedValue({ ok: true, label: 'vencord-screen-share' });
+    const { track } = fakeTrack();
+    stubMedia([{ kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'v' }], track);
+    const held = await acquireAppExcludedSystemAudio();
+    expect(held).toBe(track);
+
+    setScope('apps', [SPOTIFY]);
+    await expect(relinkSystemAudioScope()).resolves.toBe(true);
+    expect(api.startSystemAudio).toHaveBeenLastCalledWith({ kind: 'apps', apps: [SPOTIFY] });
+
+    await expect(relinkSystemAudioScope()).resolves.toBe(true);
+    expect(api.startSystemAudio).toHaveBeenCalledTimes(2);
+
+    held!.stop();
+  });
+
+  it('does not re-link when the source is not held', async () => {
+    await expect(relinkSystemAudioScope()).resolves.toBe(false);
+    expect(api.startSystemAudio).not.toHaveBeenCalled();
+  });
+
+  it('lists the apps playing sound, or null where the source cannot be built', async () => {
+    api.listSystemAudioApps.mockResolvedValue([CHROME]);
+    await expect(listSystemAudioApps()).resolves.toEqual([CHROME]);
+    platform.getElectronAPI.mockReturnValue({});
+    await expect(listSystemAudioApps()).resolves.toBeNull();
+    platform.getElectronAPI.mockReturnValue(undefined);
+    await expect(listSystemAudioApps()).resolves.toBeNull();
   });
 });
 

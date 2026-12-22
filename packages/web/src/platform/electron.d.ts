@@ -44,6 +44,23 @@ interface ElectronScreenSource {
 }
 
 /**
+ * What a system-audio capture carries, as the desktop app's main process
+ * understands it (packages/desktop/src/systemAudio.ts). `'all'` is every app
+ * except Backspace; `'apps'` is only the listed apps, each matched by its
+ * PipeWire identity properties.
+ */
+type SystemAudioScope =
+  | { kind: 'all' }
+  | { kind: 'apps'; apps: SystemAudioApp[] };
+
+interface SystemAudioApp {
+  /** The match that selects this app's playback nodes. */
+  match: Record<string, string>;
+  /** Display name. */
+  name: string;
+}
+
+/**
  * Where the desktop updater currently is.
  *
  * Declared without `export` on purpose: this file is a global ambient
@@ -149,13 +166,21 @@ interface PeerVoxElectronAPI {
   /**
    * Linux: route every other app's playback into a virtual source that the
    * renderer opens as a microphone (`label` names the device). Optional: only
-   * desktop builds that ship it have it.
+   * desktop builds that ship it have it. The scope is the audio source the
+   * user picked: `'all'` (every app except Backspace) or `'apps'` with the
+   * matches of the apps to carry. A second start re-links with the new scope.
    */
-  startSystemAudio?: () => Promise<
+  startSystemAudio?: (scope?: SystemAudioScope) => Promise<
     | { ok: true; label: string }
     | { ok: false; reason: 'unsupported-platform' | 'sandboxed' | 'module-missing' | 'no-pipewire' | 'link-failed' }
   >;
   stopSystemAudio?: () => Promise<void>;
+  /**
+   * Linux: the apps playing sound right now, for the audio-source picker.
+   * Null where the virtual source cannot be built. Optional: only desktop
+   * builds that ship it have it.
+   */
+  listSystemAudioApps?: () => Promise<SystemAudioApp[] | null>;
 
   // Instance URL management
   getInstanceUrl: () => Promise<string | null>;

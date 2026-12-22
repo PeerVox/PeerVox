@@ -49,7 +49,7 @@ import { useChatStore } from '../../stores/chatStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { AudioManager } from '../../audio/AudioManager';
-import { isAppSystemAudioSource, userDevicesSignature } from '../../utils/systemAudioSource';
+import { isAppSystemAudioSource, userDevicesSignature } from '../../utils/systemAudioSourcePure';
 import { reacquireLiveStream } from '../../utils/deviceChangeRecovery';
 
 export function AppLayout() {

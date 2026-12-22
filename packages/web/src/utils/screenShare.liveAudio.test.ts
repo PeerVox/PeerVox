@@ -20,6 +20,13 @@ import {
 
 vi.mock('./hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('./voice', () => ({ broadcastVoiceStatus: vi.fn() }));
+vi.mock('./systemAudioSource', () => ({
+  acquireAppExcludedSystemAudio: vi.fn().mockResolvedValue(null),
+  relinkSystemAudioScope: vi.fn().mockResolvedValue(true),
+  currentSystemAudioScope: () => useVoiceStore.getState().screenShareConfig.audioScope === 'apps'
+    ? { kind: 'apps', apps: useVoiceStore.getState().screenShareConfig.audioApps }
+    : { kind: 'all' },
+}));
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 vi.mock('./livekitInternals', () => ({ getPublisherPC: vi.fn(() => null), getMediaStreamTrack: vi.fn(() => null) }));
 vi.mock('./streamHostLimits', () => ({
@@ -113,7 +120,7 @@ beforeEach(() => {
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getDisplayMedia } });
   useVoiceStore.setState({
     ...useVoiceStore.getInitialState(),
-    screenShareConfig: { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: true, codec: 'vp9' },
+    screenShareConfig: { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: true, audioScope: 'all', audioApps: [], codec: 'vp9' },
   });
   useUIStore.setState({ toasts: [] });
 });
@@ -314,6 +321,36 @@ describe('turning System Audio off on the desktop app', () => {
     await publishScreenShare(room, makeStream(makeTrack('video'), audio), DESKTOP_SOURCE);
     expect(audio.stop).toHaveBeenCalled();
     expect(useVoiceStore.getState().screenShareAudio).toBe('acquirable');
+  });
+});
+
+describe('changing the audio source while the share is live', () => {
+  it('re-links the source in place and keeps the publication', async () => {
+    const { room, pubs } = fakeRoom();
+    const audio = makeTrack('audio');
+    await publishScreenShare(room, makeStream(makeTrack('video'), audio));
+
+    useVoiceStore.getState().setScreenShareConfig({
+      audioScope: 'apps',
+      audioApps: [{ match: { 'application.process.binary': 'chrome' }, name: 'Google Chrome' }],
+    });
+    await syncScreenShareAudio(room);
+
+    expect(pubs.get(Track.Source.ScreenShareAudio)?.track.mediaStreamTrack).toBe(audio);
+    expect(useVoiceStore.getState().screenShareAudio).toBe('published');
+  });
+
+  it('does not re-link a loopback capture, whose scope is the whole mix', async () => {
+    const { room } = fakeRoom();
+    await publishScreenShare(room, makeStream(makeTrack('video'), makeTrack('audio')));
+
+    useVoiceStore.getState().setScreenShareConfig({
+      audioScope: 'apps',
+      audioApps: [{ match: { 'application.process.binary': 'chrome' }, name: 'Google Chrome' }],
+    });
+    await syncScreenShareAudio(room);
+
+    expect(useVoiceStore.getState().screenShareAudio).toBe('published');
   });
 });
 

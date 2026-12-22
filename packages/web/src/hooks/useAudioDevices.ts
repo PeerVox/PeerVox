@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { isAppSystemAudioSource } from '../utils/systemAudioSource';
+import { isAppSystemAudioSource } from '../utils/systemAudioSourcePure';
 
 /**
  * Permission state machine for audio device enumeration.

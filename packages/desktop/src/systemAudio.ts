@@ -22,8 +22,9 @@ export type NodeMatch = Record<string, string>;
 
 /** The part of `@vencord/venmic`'s `PatchBay` used here. */
 export interface PatchBayLike {
-  link(data: { exclude: NodeMatch[]; only_speakers: boolean; ignore_devices: boolean }): boolean;
+  link(data: { exclude?: NodeMatch[]; include?: NodeMatch[]; only_speakers: boolean; ignore_devices: boolean }): boolean;
   unlink(): void;
+  list(props?: string[]): NodeMatch[];
 }
 
 export interface PatchBayModule {
@@ -34,11 +35,39 @@ export type SystemAudioStart =
   | { ok: true; label: string }
   | { ok: false; reason: 'unsupported-platform' | 'sandboxed' | 'module-missing' | 'no-pipewire' | 'link-failed' };
 
+/**
+ * What a system-audio capture carries. `'all'` is every app except Backspace
+ * itself (the exclude link). `'apps'` is only the listed apps: each entry is
+ * one PipeWire node match, and venmic ORs the entries and ANDs the properties
+ * inside one, so an entry may pin an app by name, by binary, or by both.
+ */
+export type SystemAudioScope =
+  | { kind: 'all' }
+  | { kind: 'apps'; apps: SystemAudioApp[] };
+
+/** One app currently playing sound, as the renderer lists it for the picker. */
+export interface SystemAudioApp {
+  /** The match that selects this app's playback nodes. */
+  match: NodeMatch;
+  /** Display name: `application.name`, falling back to `node.name`. */
+  name: string;
+}
+
+/**
+ * Playback streams some apps name after their audio engine rather than the
+ * app — Discord's voice playback is "WEBRTC VoiceEngine" on every stream.
+ * The binary is the recognizable identity there, so it wins for display.
+ * Matching is unaffected: the match keeps every property the node carries.
+ */
+const GENERIC_ENGINE_NAMES = new Set(['WEBRTC VoiceEngine']);
+
 export interface SystemAudioController {
   /** Whether `start` can work on this machine (platform, module, PipeWire). The module load is cached, the probe is not: PipeWire may come up later. */
   isAvailable(): boolean;
-  start(): SystemAudioStart;
+  start(scope?: SystemAudioScope): SystemAudioStart;
   stop(): void;
+  /** Apps playing sound right now, or null where the source cannot be built. */
+  listApps(): SystemAudioApp[] | null;
 }
 
 export interface SystemAudioDeps {
@@ -77,6 +106,72 @@ export function buildExcludeNodes(pids: readonly number[], executablePath: strin
   return nodes;
 }
 
+/**
+ * The include list for an `'apps'` scope: one entry per app, each pinning the
+ * app by its binary name when known (the stable identity across windows and
+ * restarts) and by its display name otherwise. Entries with neither are
+ * dropped, and duplicates collapse, so a scope that names no app at all
+ * links nothing rather than everything.
+ */
+export function buildIncludeNodes(apps: readonly SystemAudioApp[]): NodeMatch[] {
+  const seen = new Set<string>();
+  const nodes: NodeMatch[] = [];
+  for (const app of apps) {
+    const binary = app.match['application.process.binary'];
+    const name = app.match['application.name'] ?? app.match['node.name'];
+    const node: NodeMatch = binary ? { 'application.process.binary': binary } : name ? { 'application.name': name } : {};
+    if (Object.keys(node).length === 0) continue;
+    const key = JSON.stringify(node);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    nodes.push(node);
+  }
+  return nodes;
+}
+
+/**
+ * The apps playing sound, from a `PatchBay.list()` result. Only a playback
+ * stream (`Stream/Output/Audio`) is an app playing sound: hardware sinks and
+ * sources (`Audio/Sink`, `Audio/Source`, and their `.../Internal` splits),
+ * MIDI bridges, and video streams are infrastructure, not apps, and are
+ * dropped. venmic's own loopback nodes are dropped by name — they carry no
+ * application identity, but a `node.name` alone would otherwise offer them.
+ * Backspace's own playback is excluded by the same pids and binary the link
+ * excludes, so the picker never offers the call itself. Apps are keyed by
+ * binary, falling back to name, so one app with several windows is one row.
+ */
+export function appsFromNodes(
+  nodes: readonly NodeMatch[],
+  pids: readonly number[],
+  executablePath: string,
+): SystemAudioApp[] {
+  const ownPids = new Set([...new Set(pids)].filter((pid) => Number.isInteger(pid) && pid > 0).map(String));
+  const ownBinary = baseName(executablePath);
+  const byKey = new Map<string, SystemAudioApp>();
+  for (const node of nodes) {
+    if (node['media.class'] !== 'Stream/Output/Audio') continue;
+    if ((node['node.name'] ?? '').startsWith('venmic-')) continue;
+    if (ownPids.has(node['application.process.id'] ?? '')) continue;
+    if (ownBinary && node['application.process.binary'] === ownBinary) continue;
+    const binary = node['application.process.binary'];
+    const appName = node['application.name'];
+    const nodeName = node['node.name'];
+    if (!binary && !appName && !nodeName) continue;
+    const key = binary ?? appName ?? nodeName!;
+    if (byKey.has(key)) continue;
+    // Keep the match on the properties the node actually carries: `node.name`
+    // and `application.name` are distinct properties, and venmic matches
+    // them exactly.
+    const match: NodeMatch = {};
+    if (binary) match['application.process.binary'] = binary;
+    if (appName) match['application.name'] = appName;
+    if (nodeName) match['node.name'] = nodeName;
+    const displayName = appName && GENERIC_ENGINE_NAMES.has(appName) && binary ? binary : appName ?? nodeName ?? binary!;
+    byKey.set(key, { match, name: displayName });
+  }
+  return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function createSystemAudioController(deps: SystemAudioDeps): SystemAudioController {
   const log = deps.log ?? (() => undefined);
   let module: PatchBayModule | null | undefined;
@@ -112,17 +207,25 @@ export function createSystemAudioController(deps: SystemAudioDeps): SystemAudioC
   return {
     isAvailable: () => reason() === null,
 
-    start(): SystemAudioStart {
+    start(scope: SystemAudioScope = { kind: 'all' }): SystemAudioStart {
       const unavailable = reason();
       if (unavailable) return { ok: false, reason: unavailable };
       try {
         bay ??= new (module as PatchBayModule).PatchBay();
-        // A second start relinks with the pids as they are now.
-        const ok = bay.link({
-          exclude: buildExcludeNodes(deps.getPids(), deps.executablePath),
-          only_speakers: true,
-          ignore_devices: true,
-        });
+        // A second start relinks with the pids as they are now, and with the
+        // scope as it is now: a scope change mid-share re-links the source
+        // instead of restarting the capture.
+        const ok = scope.kind === 'apps'
+          ? bay.link({
+              include: buildIncludeNodes(scope.apps),
+              only_speakers: true,
+              ignore_devices: true,
+            })
+          : bay.link({
+              exclude: buildExcludeNodes(deps.getPids(), deps.executablePath),
+              only_speakers: true,
+              ignore_devices: true,
+            });
         linked = ok;
         if (!ok) return { ok: false, reason: 'link-failed' };
         return { ok: true, label: SYSTEM_AUDIO_SOURCE_LABEL };
@@ -140,6 +243,24 @@ export function createSystemAudioController(deps: SystemAudioDeps): SystemAudioC
         bay.unlink();
       } catch (err) {
         log('venmic unlink failed:', err);
+      }
+    },
+
+    listApps(): SystemAudioApp[] | null {
+      if (reason() !== null) return null;
+      try {
+        bay ??= new (module as PatchBayModule).PatchBay();
+        // `list` keeps only nodes where *every* requested property is
+        // non-empty, and returns the node's full property set. Asking for
+        // `application.process.binary`/`application.process.id` would drop
+        // apps whose node carries neither (Spotify's does not), so only the
+        // properties every output node has are requested; `appsFromNodes`
+        // reads the identity properties from the returned set.
+        const nodes = bay.list(['media.class', 'node.name']);
+        return appsFromNodes(nodes, deps.getPids(), deps.executablePath);
+      } catch (err) {
+        log('venmic list failed:', err);
+        return null;
       }
     },
   };

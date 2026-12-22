@@ -43,7 +43,14 @@ import {
 } from './instanceUrl';
 import { getUpdateCapability, isSandboxed } from './updateCapability';
 import { ownAudioInSystemAudio } from './systemAudioCapability';
-import { createSystemAudioController, withSystemAudioSource, type PatchBayModule } from './systemAudio';
+import {
+  createSystemAudioController,
+  withSystemAudioSource,
+  type NodeMatch,
+  type PatchBayModule,
+  type SystemAudioApp,
+  type SystemAudioScope,
+} from './systemAudio';
 import { loadDismissedVersion, setDismissedVersion } from './updateDismissal';
 import { purgeUpdaterCache } from './updaterCache';
 import {
@@ -681,6 +688,35 @@ const systemAudio = createSystemAudioController({
 });
 /** Last enumeration, so a preselected id resolves to its DesktopCapturerSource without a second scan. */
 let lastScreenSources: Electron.DesktopCapturerSource[] = [];
+
+/**
+ * The audio scope a `system-audio-start` should link, as the renderer sent
+ * it. The renderer runs the instance's web client — remote code — so the
+ * shape is validated here, not trusted: only the two identity properties
+ * the picker offers are kept, and a scope that names no app falls back to
+ * `'all'` rather than linking nothing (or, worse, everything).
+ */
+function parseSystemAudioScope(raw: unknown): SystemAudioScope {
+  if (!raw || typeof raw !== 'object') return { kind: 'all' };
+  const scope = raw as { kind?: unknown; apps?: unknown };
+  if (scope.kind !== 'apps' || !Array.isArray(scope.apps)) return { kind: 'all' };
+  const apps: SystemAudioApp[] = [];
+  for (const entry of scope.apps) {
+    if (!entry || typeof entry !== 'object') continue;
+    const match = entry as Record<string, unknown>;
+    const app: SystemAudioApp = { match: {} as NodeMatch, name: '' };
+    if (typeof match['application.process.binary'] === 'string' && match['application.process.binary']) {
+      app.match['application.process.binary'] = match['application.process.binary'];
+    }
+    if (typeof match['application.name'] === 'string' && match['application.name']) {
+      app.match['application.name'] = match['application.name'];
+    }
+    if (Object.keys(app.match).length === 0) continue;
+    app.name = app.match['application.name'] ?? app.match['application.process.binary']!;
+    apps.push(app);
+  }
+  return apps.length > 0 ? { kind: 'apps', apps } : { kind: 'all' };
+}
 /** Last list handed to the renderer, and when: what a throttled or unfocused caller gets back. */
 let lastServedScreenSources: SerializedScreenSource[] = [];
 let lastScreenEnumerationAt: number | null = null;
@@ -924,14 +960,23 @@ function registerIpcHandlers(): void {
   });
   // The virtual source that carries every other app's playback (Linux). The
   // renderer opens it like a microphone and calls stop when the share, or its
-  // audio, ends.
-  ipcMain.handle('system-audio-start', (event) => {
+  // audio, ends. The scope says whether it carries everything except
+  // Backspace or only the apps the user picked; a second start re-links with
+  // the scope as it is now, so a scope change mid-share needs no re-capture.
+  ipcMain.handle('system-audio-start', (event, scope: unknown) => {
     if (event.sender !== mainWindow?.webContents) return { ok: false, reason: 'unsupported-platform' };
-    return systemAudio.start();
+    return systemAudio.start(parseSystemAudioScope(scope));
   });
   ipcMain.handle('system-audio-stop', (event) => {
     if (event.sender !== mainWindow?.webContents) return;
     systemAudio.stop();
+  });
+  // Apps playing sound right now, for the audio-source picker. Null where the
+  // source cannot be built (not Linux, no PipeWire, sandboxed): the picker
+  // then offers only the whole-system loopback.
+  ipcMain.handle('system-audio-list-apps', (event) => {
+    if (event.sender !== mainWindow?.webContents) return null;
+    return systemAudio.listApps();
   });
   // handle, not on: the renderer awaits this before calling getDisplayMedia(),
   // so the selection is guaranteed to be armed when the display-media handler

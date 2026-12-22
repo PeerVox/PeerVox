@@ -51,7 +51,7 @@ const REMOTE_LIMITS: InstanceStreamingLimits = {
   allowCustomBitrate: false,
 };
 
-const CONFIG = { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, codec: 'vp9' } as const;
+const CONFIG = { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, audioScope: 'all', audioApps: [], codec: 'vp9' } as const;
 
 beforeEach(() => {
   vi.clearAllMocks();

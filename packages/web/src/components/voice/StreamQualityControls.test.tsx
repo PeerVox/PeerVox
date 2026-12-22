@@ -42,7 +42,7 @@ beforeEach(() => {
   useVoiceStore.setState({
     livekitHostOrigin: REMOTE,
     isScreenSharing: false,
-    screenShareConfig: { height: 720, fps: 30, mode: 'gaming', customBitrateKbps: null, shareAudio: false, codec: 'vp9' },
+    screenShareConfig: { height: 720, fps: 30, mode: 'gaming', customBitrateKbps: null, shareAudio: false, audioScope: 'all', audioApps: [], codec: 'vp9' },
   });
 });
 
@@ -62,7 +62,7 @@ describe('StreamQualityControls in a federated voice channel', () => {
   });
 
   it('highlights the effective values and leaves the saved settings alone', () => {
-    const saved = { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, codec: 'vp9' } as const;
+    const saved = { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, audioScope: 'all', audioApps: [], codec: 'vp9' } as const;
     useVoiceStore.setState({ screenShareConfig: { ...saved } });
     render(<StreamQualityControls />);
     expect(screen.getByRole('button', { name: '720p' })).toHaveAttribute('aria-pressed', 'true');
@@ -72,7 +72,7 @@ describe('StreamQualityControls in a federated voice channel', () => {
 
   it('saves only what the user clicks', () => {
     useVoiceStore.setState({
-      screenShareConfig: { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, codec: 'vp9' },
+      screenShareConfig: { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, audioScope: 'all', audioApps: [], codec: 'vp9' },
     });
     render(<StreamQualityControls />);
     fireEvent.click(screen.getByRole('button', { name: '540p' }));
@@ -153,6 +153,117 @@ describe('StreamQualityControls System Audio while live', () => {
     render(<StreamQualityControls />);
     expect(audioSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(audioSwitch()).toBeEnabled();
+  });
+});
+
+describe('the audio source choice', () => {
+  const CHROME: SystemAudioApp = {
+    match: { 'application.process.binary': 'chrome', 'application.name': 'Google Chrome' },
+    name: 'Google Chrome',
+  };
+  const SPOTIFY: SystemAudioApp = {
+    match: { 'application.process.binary': 'spotify', 'application.name': 'Spotify' },
+    name: 'Spotify',
+  };
+
+  beforeEach(() => {
+    useVoiceStore.setState({
+      isScreenSharing: false,
+      screenShareAudio: null,
+      screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, shareAudio: true, audioScope: 'all', audioApps: [] },
+    });
+  });
+
+  it('offers All apps and Selected apps only while System Audio is on', () => {
+    render(<StreamQualityControls />);
+    expect(screen.getByRole('button', { name: 'All apps' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Selected apps' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Google Chrome' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Selected apps' }));
+    expect(useVoiceStore.getState().screenShareConfig.audioScope).toBe('apps');
+  });
+
+  it('hides the source choice when System Audio is off', () => {
+    useVoiceStore.setState({
+      screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, shareAudio: false },
+    });
+    render(<StreamQualityControls />);
+    expect(screen.queryByRole('button', { name: 'All apps' })).not.toBeInTheDocument();
+  });
+
+  it('lists the apps playing sound and toggles the picked ones', async () => {
+    (window as { backspace?: unknown }).backspace = {
+      platform: 'linux',
+      listSystemAudioApps: () => Promise.resolve([CHROME, SPOTIFY]),
+    } as Partial<BackspaceElectronAPI>;
+    useVoiceStore.setState({
+      screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, audioScope: 'apps' },
+    });
+    render(<StreamQualityControls />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Google Chrome/ }));
+    expect(useVoiceStore.getState().screenShareConfig.audioApps).toEqual([CHROME]);
+    fireEvent.click(screen.getByRole('button', { name: /Spotify/ }));
+    expect(useVoiceStore.getState().screenShareConfig.audioApps).toEqual([CHROME, SPOTIFY]);
+    fireEvent.click(screen.getByRole('button', { name: /Google Chrome/ }));
+    expect(useVoiceStore.getState().screenShareConfig.audioApps).toEqual([SPOTIFY]);
+  });
+
+  it('refreshes the app list while the picker is open', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const list = vi.fn()
+        .mockResolvedValueOnce([CHROME])
+        .mockResolvedValue([CHROME, SPOTIFY]);
+      (window as { backspace?: unknown }).backspace = {
+        platform: 'linux',
+        listSystemAudioApps: list,
+      } as Partial<BackspaceElectronAPI>;
+      useVoiceStore.setState({
+        screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, audioScope: 'apps' },
+      });
+      render(<StreamQualityControls />);
+
+      expect(await screen.findByRole('button', { name: /Google Chrome/ })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Spotify/ })).not.toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(await screen.findByRole('button', { name: /Spotify/ })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps picks across a refresh and refreshes on demand', async () => {
+    const list = vi.fn()
+      .mockResolvedValueOnce([CHROME, SPOTIFY])
+      .mockResolvedValue([SPOTIFY]);
+    (window as { backspace?: unknown }).backspace = {
+      platform: 'linux',
+      listSystemAudioApps: list,
+    } as Partial<BackspaceElectronAPI>;
+    useVoiceStore.setState({
+      screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, audioScope: 'apps' },
+    });
+    render(<StreamQualityControls />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Google Chrome/ }));
+    expect(useVoiceStore.getState().screenShareConfig.audioApps).toEqual([CHROME]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh app list' }));
+    await screen.findByText('Apps playing sound');
+    expect(screen.queryByRole('button', { name: /Google Chrome/ })).not.toBeInTheDocument();
+    expect(useVoiceStore.getState().screenShareConfig.audioApps).toEqual([CHROME]);
+  });
+
+  it('says choosing apps is unavailable where the source cannot be built', async () => {
+    delete (window as { backspace?: unknown }).backspace;
+    useVoiceStore.setState({
+      screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, audioScope: 'apps' },
+    });
+    render(<StreamQualityControls />);
+    expect(await screen.findByText(/only available on Linux with PipeWire/)).toBeInTheDocument();
   });
 });
 

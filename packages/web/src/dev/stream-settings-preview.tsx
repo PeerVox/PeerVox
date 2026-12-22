@@ -189,7 +189,7 @@ function seed(scene: Scene): void {
     screenShareAudio: scene.live?.audio ?? null,
     screenShareConfig: {
       height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null,
-      shareAudio: scene.live?.preference ?? scene.preference ?? true, codec: 'vp9',
+      shareAudio: scene.live?.preference ?? scene.preference ?? true, audioScope: 'all', audioApps: [], codec: 'vp9',
     },
   });
 }

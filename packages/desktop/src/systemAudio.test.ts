@@ -1,11 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   SYSTEM_AUDIO_SOURCE_LABEL,
+  appsFromNodes,
   buildExcludeNodes,
+  buildIncludeNodes,
   createSystemAudioController,
   withSystemAudioSource,
   type PatchBayLike,
   type PatchBayModule,
+  type SystemAudioApp,
   type SystemAudioDeps,
 } from './systemAudio';
 
@@ -16,9 +19,10 @@ import {
  * processes out of it.
  */
 
-function fakeModule(options: { pipewire?: boolean; linkResult?: boolean } = {}) {
+function fakeModule(options: { pipewire?: boolean; linkResult?: boolean; listResult?: Record<string, string>[] } = {}) {
   const link = vi.fn<PatchBayLike['link']>(() => options.linkResult ?? true);
   const unlink = vi.fn();
+  const list = vi.fn<PatchBayLike['list']>(() => options.listResult ?? []);
   const constructed = vi.fn();
   class PatchBay implements PatchBayLike {
     constructor() {
@@ -26,12 +30,13 @@ function fakeModule(options: { pipewire?: boolean; linkResult?: boolean } = {}) 
     }
     link = link;
     unlink = unlink;
+    list = list;
     static hasPipeWire(): boolean {
       return options.pipewire ?? true;
     }
   }
   const module: PatchBayModule = { PatchBay };
-  return { module, link, unlink, constructed };
+  return { module, link, unlink, list, constructed };
 }
 
 function controller(overrides: Partial<SystemAudioDeps> = {}) {
@@ -137,6 +142,9 @@ describe('createSystemAudioController', () => {
           return true;
         }
         unlink(): void {}
+        list(): Record<string, string>[] {
+          return [];
+        }
         static hasPipeWire(): boolean {
           throw new Error('probe failed');
         }
@@ -206,6 +214,124 @@ describe('createSystemAudioController', () => {
       throw new Error('already gone');
     });
     expect(() => ctl.stop()).not.toThrow();
+  });
+});
+
+describe('buildIncludeNodes', () => {
+  it('pins an app by binary when known, by name otherwise', () => {
+    const apps: SystemAudioApp[] = [
+      { match: { 'application.process.binary': 'chrome', 'application.name': 'Google Chrome' }, name: 'Google Chrome' },
+      { match: { 'application.name': 'Spotify' }, name: 'Spotify' },
+    ];
+    expect(buildIncludeNodes(apps)).toEqual([
+      { 'application.process.binary': 'chrome' },
+      { 'application.name': 'Spotify' },
+    ]);
+  });
+
+  it('drops entries with no identity and collapses duplicates', () => {
+    const apps: SystemAudioApp[] = [
+      { match: {}, name: '' },
+      { match: { 'application.name': 'Firefox' }, name: 'Firefox' },
+      { match: { 'application.name': 'Firefox' }, name: 'Firefox' },
+    ];
+    expect(buildIncludeNodes(apps)).toEqual([{ 'application.name': 'Firefox' }]);
+  });
+});
+
+describe('appsFromNodes', () => {
+  const nodes: Record<string, string>[] = [
+    { 'media.class': 'Stream/Output/Audio', 'application.name': 'Google Chrome', 'application.process.binary': 'chrome', 'application.process.id': '100' },
+    { 'media.class': 'Stream/Output/Audio', 'application.name': 'Google Chrome', 'application.process.binary': 'chrome', 'application.process.id': '101' },
+    { 'media.class': 'Stream/Output/Audio', 'application.name': 'Spotify', 'application.process.binary': 'spotify' },
+    { 'media.class': 'Stream/Output/Audio', 'node.name': 'Firefox' },
+    // Discord names its voice playback after the engine, not the app.
+    { 'media.class': 'Stream/Output/Audio', 'node.name': 'WEBRTC VoiceEngine', 'application.name': 'WEBRTC VoiceEngine', 'application.process.binary': 'Discord', 'application.process.id': '141' },
+    { 'media.class': 'Stream/Output/Audio', 'application.name': 'Backspace', 'application.process.binary': 'backspace', 'application.process.id': '4100' },
+    { 'media.class': 'Stream/Output/Audio', 'application.name': 'Backspace', 'application.process.id': '4101' },
+    { 'application.name': 'Not an output' },
+    { 'media.class': 'Stream/Output/Audio' },
+    // Infrastructure, not apps: hardware sinks/sources and their internal
+    // splits, MIDI bridges, video streams, and venmic's own loopbacks.
+    { 'media.class': 'Audio/Sink', 'node.name': 'alsa_output.usb-Logitech_A50_X-00.pro-output-0' },
+    { 'media.class': 'Audio/Source', 'node.name': 'alsa_input.hw_GoXLR_0' },
+    { 'media.class': 'Stream/Output/Audio/Internal', 'node.name': 'alsa_output.usb-TC-Helicon_GoXLR-00.HiFi__Speaker__sink.split' },
+    { 'media.class': 'Midi/Bridge', 'node.name': 'Midi-Bridge' },
+    { 'media.class': 'Stream/Output/Video', 'node.name': 'kwin_wayland' },
+    { 'media.class': 'Stream/Output/Audio', 'node.name': 'venmic-loopback-playback-232-311' },
+  ];
+
+  it('lists each playing app once, by binary then name, sorted', () => {
+    expect(appsFromNodes(nodes, [4100, 4101], '/opt/Backspace/backspace')).toEqual([
+      { match: { 'node.name': 'WEBRTC VoiceEngine', 'application.name': 'WEBRTC VoiceEngine', 'application.process.binary': 'Discord' }, name: 'Discord' },
+      { match: { 'node.name': 'Firefox' }, name: 'Firefox' },
+      { match: { 'application.process.binary': 'chrome', 'application.name': 'Google Chrome' }, name: 'Google Chrome' },
+      { match: { 'application.process.binary': 'spotify', 'application.name': 'Spotify' }, name: 'Spotify' },
+    ]);
+  });
+
+  it('keeps an app whose binary is unknown to the list', () => {
+    expect(appsFromNodes(nodes, [], '/x/other')).toContainEqual({
+      match: { 'application.process.binary': 'backspace', 'application.name': 'Backspace' },
+      name: 'Backspace',
+    });
+  });
+});
+
+describe('createSystemAudioController with an apps scope', () => {
+  it('links only the selected apps, and re-links on a scope change', () => {
+    const { ctl, link } = controller();
+    const apps: SystemAudioApp[] = [
+      { match: { 'application.process.binary': 'chrome', 'application.name': 'Google Chrome' }, name: 'Google Chrome' },
+    ];
+    expect(ctl.start({ kind: 'apps', apps })).toEqual({ ok: true, label: SYSTEM_AUDIO_SOURCE_LABEL });
+    expect(link).toHaveBeenCalledWith({
+      include: [{ 'application.process.binary': 'chrome' }],
+      only_speakers: true,
+      ignore_devices: true,
+    });
+    ctl.start({ kind: 'all' });
+    expect(link).toHaveBeenLastCalledWith({
+      exclude: [
+        { 'application.process.id': '4100' },
+        { 'application.process.id': '4101' },
+        { 'application.process.id': '4102' },
+        { 'application.process.binary': 'backspace' },
+      ],
+      only_speakers: true,
+      ignore_devices: true,
+    });
+  });
+
+  it('lists the apps playing sound, or null where the source cannot be built', () => {
+    const fake = fakeModule({
+      listResult: [
+        { 'media.class': 'Stream/Output/Audio', 'application.name': 'Spotify', 'application.process.binary': 'spotify' },
+        // Spotify's real node carries no process binary or pid; requesting
+        // those from `list` would drop it, so only universal properties are
+        // asked for and the identity properties come from the returned set.
+        { 'media.class': 'Stream/Output/Audio', 'application.name': 'Spotify', 'node.name': 'spotify' },
+      ],
+    });
+    const ctl = createSystemAudioController({
+      platform: 'linux',
+      loadModule: () => fake.module,
+      getPids: () => [1],
+      executablePath: '/x/app',
+    });
+    expect(ctl.listApps()).toEqual([
+      { match: { 'application.process.binary': 'spotify', 'application.name': 'Spotify' }, name: 'Spotify' },
+      { match: { 'application.name': 'Spotify', 'node.name': 'spotify' }, name: 'Spotify' },
+    ]);
+    expect(fake.list).toHaveBeenCalledWith(['media.class', 'node.name']);
+
+    const offLinux = createSystemAudioController({
+      platform: 'win32',
+      loadModule: () => fake.module,
+      getPids: () => [1],
+      executablePath: '/x/app',
+    });
+    expect(offLinux.listApps()).toBeNull();
   });
 });
 

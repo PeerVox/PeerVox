@@ -43,7 +43,7 @@ const REMOTE_LIMITS: InstanceStreamingLimits = {
   allowCustomBitrate: false,
 };
 
-const CONFIG = { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, codec: 'vp9' } as const;
+const CONFIG = { height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: false, audioScope: 'all', audioApps: [], codec: 'vp9' } as const;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -77,11 +77,11 @@ describe('a screen share follows the limits of the instance hosting the voice ch
 });
 
 describe('effectiveScreenShareConfig derives what a stream uses; the saved choice stays the user\'s', () => {
-  const saved = { height: 1080, fps: 60, mode: 'text', customBitrateKbps: 2500, shareAudio: true, codec: 'h264' } as const;
+  const saved = { height: 1080, fps: 60, mode: 'text', customBitrateKbps: 2500, shareAudio: true, audioScope: 'all', audioApps: [], codec: 'h264' } as const;
 
   it('moves height and frame rate to the nearest allowed value', () => {
     const eff = effectiveScreenShareConfig(saved, REMOTE_LIMITS);
-    expect(eff).toMatchObject({ height: 720, fps: 30, mode: 'text', shareAudio: true, codec: 'h264' });
+    expect(eff).toMatchObject({ height: 720, fps: 30, mode: 'text', shareAudio: true, audioScope: 'all', audioApps: [], codec: 'h264' });
   });
 
   it('drops a custom bitrate the host does not allow, and clamps one it does', () => {
