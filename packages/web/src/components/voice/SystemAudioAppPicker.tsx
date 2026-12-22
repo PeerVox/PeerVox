@@ -111,6 +111,9 @@ export function SystemAudioAppPicker() {
                 </svg>
               )}
             </span>
+            {app.icon && (
+              <img src={app.icon} alt="" aria-hidden="true" className="flex-shrink-0 w-5 h-5 rounded-[4px] object-contain" />
+            )}
             <span className="truncate">{app.name}</span>
           </button>
         );

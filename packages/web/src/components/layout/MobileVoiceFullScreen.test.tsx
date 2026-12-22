@@ -30,6 +30,7 @@ import { MobileVoiceFullScreen } from './MobileVoiceFullScreen';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useAuthStore } from '../../stores/authStore';
+import { setStreamSubscription } from '../../hooks/useLiveKit';
 
 // LiveKit client imports drag in heavy stuff; track.attach on a dead track
 // throws in jsdom, so stub the parts that touch DOM.
@@ -49,9 +50,14 @@ vi.mock('../../hooks/useLiveKit', async (importOriginal) => {
   };
 });
 
+const { resumeStreamContext } = vi.hoisted(() => ({ resumeStreamContext: vi.fn() }));
 // AudioManager is a singleton with browser-only deps.
 vi.mock('../../audio/AudioManager', () => ({
-  AudioManager: { getInstance: () => ({ resumeContext: vi.fn() }) },
+  AudioManager: { getInstance: () => ({
+    resumeContext: vi.fn(),
+    resumeStreamContext,
+    playSound: vi.fn(),
+  }) },
 }));
 
 vi.mock('../../utils/voiceActions', async (importOriginal) => {
@@ -265,6 +271,27 @@ describe('MobileVoiceFullScreen', () => {
 
     expect(container.querySelector('[data-testid="stream-quality-badge"]')).toHaveTextContent('1438p');
     expect(container.textContent).not.toMatch(/infinity/i);
+  });
+
+  it('starts the stream audio context on Watch before any remote audio arrives', async () => {
+    resumeStreamContext.mockClear().mockImplementation(() => new Promise<void>(() => {}));
+    vi.mocked(setStreamSubscription).mockClear();
+    useVoiceStore.setState({
+      participants: [
+        makeParticipant({
+          identity: '2:bob',
+          userId: '2',
+          isScreenSharing: true,
+        }),
+      ],
+    });
+
+    renderScreen();
+    await userEvent.click(screen.getByRole('button', { name: 'Watch Stream' }));
+
+    expect(resumeStreamContext).toHaveBeenCalledOnce();
+    expect(setStreamSubscription).toHaveBeenCalledWith(null, '2:bob', true);
+    expect(useVoiceStore.getState().watchingStreams.has('2')).toBe(true);
   });
 
   it('auto-focuses the first live screen-share publication on mount', async () => {

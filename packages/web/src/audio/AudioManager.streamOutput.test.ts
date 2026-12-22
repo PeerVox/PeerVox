@@ -55,7 +55,7 @@ function makeFakeContext() {
     createOscillator: vi.fn(() => ({ ...node(), frequency: makeFakeParam(0), start: vi.fn(), stop: vi.fn() })),
     createChannelMerger: () => node(),
     audioWorklet: { addModule: vi.fn().mockResolvedValue(undefined) },
-    resume: vi.fn().mockResolvedValue(undefined),
+    resume: vi.fn(async () => { ctx.state = 'running'; }),
     setSinkId: vi.fn().mockResolvedValue(undefined),
     onstatechange: null as (() => void) | null,
   };
@@ -141,6 +141,18 @@ describe('AudioManager stream output bus', () => {
     expect(state.streamCtx!.setSinkId).toHaveBeenLastCalledWith('voice-speakers');
   });
 
+  it('updates the stream sink while the voice device switch is still pending', async () => {
+    am.ensureContext();
+    am.ensureStreamContext();
+    await flushApplies();
+    state.ctx!.setSinkId.mockReturnValue(new Promise<void>(() => {}));
+
+    void am.setOutputDevice('voice-speakers');
+    await flushApplies();
+
+    expect(state.streamCtx!.setSinkId).toHaveBeenLastCalledWith('voice-speakers');
+  });
+
   it('follows the voice output device when the stream context is created after the voice device', async () => {
     am.ensureContext();
     await am.setOutputDevice('voice-speakers');
@@ -204,6 +216,19 @@ describe('AudioManager stream output bus', () => {
     expect(state.streamCtx!.resume).toHaveBeenCalledTimes(1);
   });
 
+  it('resumes stream audio in the same gesture even when the voice resume stays pending', () => {
+    am.ensureContext();
+    am.ensureStreamContext();
+    state.ctx!.state = 'suspended';
+    state.streamCtx!.state = 'suspended';
+    state.ctx!.resume.mockReturnValue(new Promise<void>(() => {}));
+
+    void am.resumeContext();
+
+    expect(state.ctx!.resume).toHaveBeenCalledOnce();
+    expect(state.streamCtx!.resume).toHaveBeenCalledOnce();
+  });
+
   it('defers the stream sink until the stream context exists', async () => {
     // No context yet: the preference is remembered, nothing is applied.
     await am.setStreamOutputDevice('stream-speakers');
@@ -240,6 +265,26 @@ describe('AudioManager stream output bus', () => {
     expect(state.ctx!.resume).toHaveBeenCalledTimes(1);
     expect(state.ctx!.setSinkId.mock.calls.length).toBeGreaterThan(callsBefore);
     expect(state.ctx!.setSinkId).toHaveBeenLastCalledWith('voice-speakers');
+  });
+
+  it('defers voice routing until resume and plays the test tone while the switch is pending', async () => {
+    const voice = makeFakeContext();
+    voice.state = 'suspended';
+    voice.setSinkId.mockReturnValue(new Promise<void>(() => {}));
+    vi.stubGlobal('AudioContext', class {
+      constructor() { return voice; }
+    });
+
+    await am.setOutputDevice('voice-speakers');
+    am.ensureContext();
+    await flushApplies();
+    expect(voice.setSinkId).not.toHaveBeenCalled();
+
+    await am.playTestTone();
+
+    expect(voice.resume).toHaveBeenCalledOnce();
+    expect(voice.setSinkId).toHaveBeenCalledExactlyOnceWith('voice-speakers');
+    expect(voice.createOscillator).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the voice bus untouched when only the stream device changes', async () => {

@@ -39,7 +39,7 @@ export function canOpenAppSystemAudioSource(): boolean {
 /** The scope the current config asks the source to carry. */
 export function currentSystemAudioScope(): SystemAudioScope {
   const { audioScope, audioApps } = useVoiceStore.getState().screenShareConfig;
-  return audioScope === 'apps' && audioApps.length > 0 ? { kind: 'apps', apps: audioApps } : { kind: 'all' };
+  return audioScope === 'apps' ? { kind: 'apps', apps: audioApps } : { kind: 'all' };
 }
 
 /** The apps playing sound right now, for the audio-source picker; null where the source cannot be built. */
@@ -62,11 +62,31 @@ type StartResult = Awaited<ReturnType<NonNullable<NonNullable<ReturnType<typeof 
  * toggle capture) never removes the source another one is reading.
  */
 let holders = 0;
-let starting: Promise<StartResult> | null = null;
-/** The scope the link currently carries, so a scope change re-links instead of re-opening. */
-let linkedScope: SystemAudioScope | null = null;
+let pendingLink: Promise<StartResult | null> = Promise.resolve(null);
+let linked: { scope: SystemAudioScope; result: Extract<StartResult, { ok: true }> } | null = null;
+const appAudioTracks = new WeakSet<MediaStreamTrack>();
 
-/** `null` when the desktop app has no such source (or this is a browser): the caller keeps the loopback capture. */
+export function isAppSystemAudioTrack(track: MediaStreamTrack): boolean {
+  return appAudioTracks.has(track);
+}
+
+function linkScope(scope: SystemAudioScope): Promise<StartResult | null> {
+  const api = getElectronAPI();
+  const next = pendingLink.then(async () => {
+    if (!api?.startSystemAudio || holders === 0 || (scope.kind === 'apps' && scope.apps.length === 0)) return null;
+    if (linked && !systemAudioScopeChanged(linked.scope, scope)) return linked.result;
+    linked = null;
+    const result = await api.startSystemAudio(scope);
+    // Older desktop builds could silently turn an app selection into an all-apps link.
+    if (!result.ok || (scope.kind === 'apps' && result.scope !== 'apps')) return null;
+    linked = { scope, result };
+    return result;
+  });
+  pendingLink = next.catch(() => null);
+  return next;
+}
+
+/** Open the virtual source and keep its link alive while the track is held. */
 export async function acquireAppExcludedSystemAudio(): Promise<MediaStreamTrack | null> {
   const api = getElectronAPI();
   if (!api?.startSystemAudio || !api.stopSystemAudio) return null;
@@ -74,47 +94,28 @@ export async function acquireAppExcludedSystemAudio(): Promise<MediaStreamTrack 
   holders++;
   let dropped = false;
   /** Give up this capture's share of the source; the link goes with the last one. */
-  const drop = (unlink: boolean): void => {
+  const drop = (): void => {
     if (dropped) return;
     dropped = true;
     if (--holders > 0) return;
-    starting = null;
-    linkedScope = null;
-    if (unlink) void api.stopSystemAudio?.().catch(() => undefined);
+    pendingLink = pendingLink.then(async () => {
+      linked = null;
+      await api.stopSystemAudio?.();
+      return null;
+    }).catch(() => null);
   };
 
   try {
-    const scope = currentSystemAudioScope();
-    if (starting && linkedScope && systemAudioScopeChanged(linkedScope, scope)) {
-      // A scope change while a start is in flight: wait for it, then re-link
-      // below with the scope as it stands now.
-      await starting;
-      starting = null;
-    }
-    if (!starting) {
-      starting = api.startSystemAudio(scope);
-      linkedScope = scope;
-    }
-    const result = await starting;
-    if (!result.ok) {
-      drop(false);
+    const result = await linkScope(currentSystemAudioScope());
+    if (!result?.ok) {
+      drop();
       return null;
-    }
-    if (linkedScope && systemAudioScopeChanged(linkedScope, currentSystemAudioScope())) {
-      // The scope changed while the start was in flight: re-link with the
-      // scope as it stands now, keeping the device the track opens.
-      const relinked = await api.startSystemAudio(currentSystemAudioScope());
-      if (!relinked.ok) {
-        drop(false);
-        return null;
-      }
-      linkedScope = currentSystemAudioScope();
     }
 
     const deviceId = await waitForDevice(result.label);
     if (!deviceId) {
       console.warn('[ScreenShare] The system-audio source did not appear in the device list');
-      drop(true);
+      drop();
       return null;
     }
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -128,7 +129,7 @@ export async function acquireAppExcludedSystemAudio(): Promise<MediaStreamTrack 
     });
     const track = stream.getAudioTracks()[0];
     if (!track) {
-      drop(true);
+      drop();
       return null;
     }
     // The link lives as long as the tracks: stopping one, by any path that
@@ -136,14 +137,15 @@ export async function acquireAppExcludedSystemAudio(): Promise<MediaStreamTrack 
     const stopTrack = track.stop.bind(track);
     track.stop = (): void => {
       stopTrack();
-      drop(true);
+      drop();
     };
-    track.addEventListener('ended', () => drop(true), { once: true });
+    track.addEventListener('ended', () => drop(), { once: true });
+    appAudioTracks.add(track);
     return track;
   } catch (err) {
     console.warn('[ScreenShare] The system-audio source could not be started or opened:', err);
     // A start that threw may or may not have linked: take it down if nothing else holds it.
-    drop(true);
+    drop();
     return null;
   }
 }
@@ -155,14 +157,12 @@ export async function acquireAppExcludedSystemAudio(): Promise<MediaStreamTrack 
  * unchanged. Returns whether the source is held after the call.
  */
 export async function relinkSystemAudioScope(): Promise<boolean> {
-  const api = getElectronAPI();
-  if (!api?.startSystemAudio || !api.stopSystemAudio || !linkedScope) return false;
-  const scope = currentSystemAudioScope();
-  if (!systemAudioScopeChanged(linkedScope, scope)) return true;
   try {
-    const result = await api.startSystemAudio(scope);
-    if (!result.ok) return false;
-    linkedScope = scope;
+    let scope: SystemAudioScope;
+    do {
+      scope = currentSystemAudioScope();
+      if (!(await linkScope(scope))?.ok) return false;
+    } while (systemAudioScopeChanged(scope, currentSystemAudioScope()));
     return true;
   } catch {
     return false;
@@ -173,7 +173,8 @@ async function waitForDevice(label: string): Promise<string | null> {
   const deadline = Date.now() + DEVICE_WAIT_MS;
   for (;;) {
     const devices = await navigator.mediaDevices.enumerateDevices();
-    const found = devices.find((d) => d.kind === 'audioinput' && d.label.includes(label));
+    const found = devices.find((d) => d.kind === 'audioinput'
+      && d.deviceId !== 'default' && d.deviceId !== 'communications' && d.label.includes(label));
     if (found) return found.deviceId;
     if (Date.now() >= deadline) return null;
     await new Promise((resolve) => setTimeout(resolve, DEVICE_POLL_MS));

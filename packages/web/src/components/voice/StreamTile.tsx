@@ -206,7 +206,11 @@ function StreamAttenuationItem() {
  * Safari and the Electron desktop app alike.
  */
 function handleViewerWatchToggle(sharer: StreamWatchTarget, watching: boolean): void {
-  AudioManager.getInstance().playSound(
+  const audio = AudioManager.getInstance();
+  // The remote audio can arrive after this click, when browser autoplay may
+  // block the separate stream context from starting.
+  if (watching) void audio.resumeStreamContext();
+  audio.playSound(
     watching ? 'stream_user_joined' : 'stream_user_left',
     { volume: getSfxVolume() },
   );

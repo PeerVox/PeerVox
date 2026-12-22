@@ -58,6 +58,8 @@ interface SystemAudioApp {
   match: Record<string, string>;
   /** Display name. */
   name: string;
+  /** Data URL of the app's icon, when the desktop app resolved one. */
+  icon?: string;
 }
 
 /**
@@ -156,7 +158,7 @@ interface PeerVoxElectronAPI {
    * of listing sources, which would prompt on every open. 'app' elsewhere.
    */
   getScreenSharePickerMode?: () => Promise<'app' | 'system'>;
-  /** System-picker captures carry no preselection; this tells main whether to add loopback audio. */
+  /** Tells main whether to add loopback audio to the next system-picker capture. */
   setScreenShareAudioPreference?: (shareAudio: boolean) => void;
   /**
    * Optional: older desktop builds lack it, and the stream settings
@@ -171,7 +173,7 @@ interface PeerVoxElectronAPI {
    * matches of the apps to carry. A second start re-links with the new scope.
    */
   startSystemAudio?: (scope?: SystemAudioScope) => Promise<
-    | { ok: true; label: string }
+    | { ok: true; label: string; scope?: 'apps' }
     | { ok: false; reason: 'unsupported-platform' | 'sandboxed' | 'module-missing' | 'no-pipewire' | 'link-failed' }
   >;
   stopSystemAudio?: () => Promise<void>;

@@ -210,6 +210,21 @@ describe('the audio source choice', () => {
     expect(useVoiceStore.getState().screenShareConfig.audioApps).toEqual([SPOTIFY]);
   });
 
+  it('shows the app icon when the desktop app resolved one', async () => {
+    (window as { backspace?: unknown }).backspace = {
+      platform: 'linux',
+      listSystemAudioApps: () => Promise.resolve([{ ...CHROME, icon: 'data:image/png;base64,AAAA' }, SPOTIFY]),
+    } as Partial<BackspaceElectronAPI>;
+    useVoiceStore.setState({
+      screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, audioScope: 'apps' },
+    });
+    render(<StreamQualityControls />);
+
+    const chromeButton = await screen.findByRole('button', { name: /Google Chrome/ });
+    expect(chromeButton.querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,AAAA');
+    expect(screen.getByRole('button', { name: /Spotify/ }).querySelector('img')).toBeNull();
+  });
+
   it('refreshes the app list while the picker is open', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

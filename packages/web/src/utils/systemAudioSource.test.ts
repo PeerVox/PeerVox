@@ -95,7 +95,6 @@ describe('acquireAppExcludedSystemAudio', () => {
     const media = stubMedia([], undefined);
     expect(await acquireAppExcludedSystemAudio()).toBeNull();
     expect(media.getUserMedia).not.toHaveBeenCalled();
-    expect(api.stopSystemAudio).not.toHaveBeenCalled();
   });
 
   it('returns null when starting throws, and unlinks in case it half-succeeded', async () => {
@@ -109,7 +108,7 @@ describe('acquireAppExcludedSystemAudio', () => {
     const { track } = fakeTrack();
     const media = stubMedia(
       [
-        { kind: 'audioinput', label: 'Default', deviceId: 'default' },
+        { kind: 'audioinput', label: 'Default - vencord-screen-share', deviceId: 'default' },
         { kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'virt-1' },
       ],
       track,
@@ -135,6 +134,7 @@ describe('acquireAppExcludedSystemAudio', () => {
     const track = await acquireAppExcludedSystemAudio();
     track!.stop();
     expect(originalStop).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
     expect(api.stopSystemAudio).toHaveBeenCalledTimes(1);
 
     api.stopSystemAudio.mockClear();
@@ -142,6 +142,7 @@ describe('acquireAppExcludedSystemAudio', () => {
     stubMedia([{ kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'v' }], ended.track);
     await acquireAppExcludedSystemAudio();
     ended.listeners.get('ended')!();
+    await Promise.resolve();
     expect(api.stopSystemAudio).toHaveBeenCalledTimes(1);
   });
 
@@ -200,6 +201,7 @@ describe('acquireAppExcludedSystemAudio', () => {
     a!.stop(); // stopping twice is still one release
     expect(api.stopSystemAudio).not.toHaveBeenCalled();
     b!.stop();
+    await Promise.resolve();
     expect(api.stopSystemAudio).toHaveBeenCalledTimes(1);
   });
 
@@ -208,6 +210,7 @@ describe('acquireAppExcludedSystemAudio', () => {
     const first = fakeTrack();
     stubMedia([{ kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'v' }], first.track);
     (await acquireAppExcludedSystemAudio())!.stop();
+    await Promise.resolve();
     expect(api.stopSystemAudio).toHaveBeenCalledTimes(1);
     await acquireAppExcludedSystemAudio();
     expect(api.startSystemAudio).toHaveBeenCalledTimes(2);
@@ -227,9 +230,8 @@ describe('audio scope', () => {
     expect(currentSystemAudioScope()).toEqual({ kind: 'all' });
     setScope('apps', [CHROME]);
     expect(currentSystemAudioScope()).toEqual({ kind: 'apps', apps: [CHROME] });
-    // An apps scope with nothing picked carries everything, not nothing.
     setScope('apps', []);
-    expect(currentSystemAudioScope()).toEqual({ kind: 'all' });
+    expect(currentSystemAudioScope()).toEqual({ kind: 'apps', apps: [] });
   });
 
   it('detects kind and membership changes, ignoring order', () => {
@@ -240,12 +242,22 @@ describe('audio scope', () => {
   });
 
   it('starts the source with the selected apps', async () => {
-    api.startSystemAudio.mockResolvedValue({ ok: true, label: 'vencord-screen-share' });
+    api.startSystemAudio.mockResolvedValue({ ok: true, label: 'vencord-screen-share', scope: 'apps' });
     const { track } = fakeTrack();
     stubMedia([{ kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'v' }], track);
     setScope('apps', [CHROME]);
     expect(await acquireAppExcludedSystemAudio()).toBe(track);
     expect(api.startSystemAudio).toHaveBeenCalledWith({ kind: 'apps', apps: [CHROME] });
+  });
+
+  it('rejects an older desktop response that does not confirm the selected-app scope', async () => {
+    api.startSystemAudio.mockResolvedValue({ ok: true, label: 'vencord-screen-share' });
+    const media = stubMedia([], undefined);
+    setScope('apps', [CHROME]);
+
+    expect(await acquireAppExcludedSystemAudio()).toBeNull();
+    expect(media.getUserMedia).not.toHaveBeenCalled();
+    expect(api.stopSystemAudio).toHaveBeenCalledOnce();
   });
 
   it('re-links with the new scope while the source is held, and not when unchanged', async () => {
@@ -256,6 +268,7 @@ describe('audio scope', () => {
     expect(held).toBe(track);
 
     setScope('apps', [SPOTIFY]);
+    api.startSystemAudio.mockResolvedValue({ ok: true, label: 'vencord-screen-share', scope: 'apps' });
     await expect(relinkSystemAudioScope()).resolves.toBe(true);
     expect(api.startSystemAudio).toHaveBeenLastCalledWith({ kind: 'apps', apps: [SPOTIFY] });
 

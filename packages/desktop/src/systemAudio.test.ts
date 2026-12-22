@@ -5,6 +5,7 @@ import {
   buildExcludeNodes,
   buildIncludeNodes,
   createSystemAudioController,
+  parseSystemAudioScope,
   withSystemAudioSource,
   type PatchBayLike,
   type PatchBayModule,
@@ -224,8 +225,8 @@ describe('buildIncludeNodes', () => {
       { match: { 'application.name': 'Spotify' }, name: 'Spotify' },
     ];
     expect(buildIncludeNodes(apps)).toEqual([
-      { 'application.process.binary': 'chrome' },
-      { 'application.name': 'Spotify' },
+      { 'application.process.binary': 'chrome', 'media.class': 'Stream/Output/Audio' },
+      { 'application.name': 'Spotify', 'media.class': 'Stream/Output/Audio' },
     ]);
   });
 
@@ -235,7 +236,7 @@ describe('buildIncludeNodes', () => {
       { match: { 'application.name': 'Firefox' }, name: 'Firefox' },
       { match: { 'application.name': 'Firefox' }, name: 'Firefox' },
     ];
-    expect(buildIncludeNodes(apps)).toEqual([{ 'application.name': 'Firefox' }]);
+    expect(buildIncludeNodes(apps)).toEqual([{ 'application.name': 'Firefox', 'media.class': 'Stream/Output/Audio' }]);
   });
 });
 
@@ -279,15 +280,23 @@ describe('appsFromNodes', () => {
 });
 
 describe('createSystemAudioController with an apps scope', () => {
-  it('links only the selected apps, and re-links on a scope change', () => {
+  it('links the selected picker entries and re-links on a scope change', () => {
     const { ctl, link } = controller();
-    const apps: SystemAudioApp[] = [
-      { match: { 'application.process.binary': 'chrome', 'application.name': 'Google Chrome' }, name: 'Google Chrome' },
-    ];
-    expect(ctl.start({ kind: 'apps', apps })).toEqual({ ok: true, label: SYSTEM_AUDIO_SOURCE_LABEL });
+    const apps = appsFromNodes([
+      { 'media.class': 'Stream/Output/Audio', 'application.process.binary': 'chrome', 'application.name': 'Chrome' },
+      { 'media.class': 'Stream/Output/Audio', 'node.name': 'music-client' },
+    ], [], '');
+    expect(ctl.start(parseSystemAudioScope({ kind: 'apps', apps }))).toEqual({
+      ok: true, label: SYSTEM_AUDIO_SOURCE_LABEL, scope: 'apps',
+    });
     expect(link).toHaveBeenCalledWith({
-      include: [{ 'application.process.binary': 'chrome' }],
-      only_speakers: true,
+      include: [
+        { 'application.process.binary': 'chrome', 'media.class': 'Stream/Output/Audio' },
+        { 'node.name': 'music-client', 'media.class': 'Stream/Output/Audio' },
+      ],
+      exclude: expect.arrayContaining([{ 'application.process.binary': 'backspace' }]),
+      only_speakers: false,
+      only_default_speakers: false,
       ignore_devices: true,
     });
     ctl.start({ kind: 'all' });
@@ -301,6 +310,14 @@ describe('createSystemAudioController with an apps scope', () => {
       only_speakers: true,
       ignore_devices: true,
     });
+  });
+
+  it('rejects empty or malformed app selections rather than linking all apps', () => {
+    const { ctl, link } = controller();
+    for (const apps of [[], undefined, [null, { match: { 'media.class': 'Audio/Sink' } }]]) {
+      expect(ctl.start(parseSystemAudioScope({ kind: 'apps', apps }))).toEqual({ ok: false, reason: 'link-failed' });
+    }
+    expect(link).not.toHaveBeenCalled();
   });
 
   it('lists the apps playing sound, or null where the source cannot be built', () => {
@@ -332,6 +349,30 @@ describe('createSystemAudioController with an apps scope', () => {
       executablePath: '/x/app',
     });
     expect(offLinux.listApps()).toBeNull();
+  });
+
+  it('attaches a resolved icon to each listed app, by binary and icon-name', () => {
+    const fake = fakeModule({
+      listResult: [
+        { 'media.class': 'Stream/Output/Audio', 'application.name': 'Spotify', 'application.process.binary': 'spotify' },
+        { 'media.class': 'Stream/Output/Audio', 'application.name': 'Chromium', 'application.process.binary': 'chromium', 'application.icon-name': 'chromium-browser' },
+      ],
+    });
+    const resolveIcon = vi.fn((binary: string | undefined, iconName: string | undefined) =>
+      iconName ? `data:${iconName}` : binary ? `data:${binary}` : null);
+    const ctl = createSystemAudioController({
+      platform: 'linux',
+      loadModule: () => fake.module,
+      getPids: () => [1],
+      executablePath: '/x/app',
+      resolveIcon,
+    });
+    expect(ctl.listApps()).toEqual([
+      { match: { 'application.process.binary': 'chromium', 'application.name': 'Chromium' }, name: 'Chromium', icon: 'data:chromium-browser' },
+      { match: { 'application.process.binary': 'spotify', 'application.name': 'Spotify' }, name: 'Spotify', icon: 'data:spotify' },
+    ]);
+    expect(resolveIcon).toHaveBeenCalledWith('chromium', 'chromium-browser');
+    expect(resolveIcon).toHaveBeenCalledWith('spotify', undefined);
   });
 });
 

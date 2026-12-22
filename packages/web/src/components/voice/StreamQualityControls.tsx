@@ -330,7 +330,7 @@ export function StreamQualityControls() {
             ariaLabel={t('voice:streamSettings.systemAudio')}
           />
         </div>
-        {audioSwitch.checked && (
+        {(audioSwitch.checked || (config.shareAudio && config.audioScope === 'apps')) && (
           <div className="mt-3">
             <div className="text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider mb-1.5">
               {t('voice:streamSettings.audioSource')}

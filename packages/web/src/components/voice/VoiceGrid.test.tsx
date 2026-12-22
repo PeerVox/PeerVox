@@ -15,7 +15,7 @@ import { NOTHING_HIDDEN } from '../../utils/ownView';
 import { EMPTY_ARRANGEMENT } from '../../utils/tileArrangement';
 
 vi.mock('../../audio/AudioManager', () => ({
-  AudioManager: { getInstance: () => ({ playSound: vi.fn() }) },
+  AudioManager: { getInstance: () => ({ playSound: vi.fn(), resumeStreamContext: vi.fn() }) },
 }));
 
 vi.mock('../../hooks/useLiveKit', async (importOriginal) => {

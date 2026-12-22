@@ -35,7 +35,7 @@ function stubDisplayMedia(impl: () => Promise<MediaStream>) {
 
 beforeEach(() => {
   source.acquireAppExcludedSystemAudio.mockReset().mockResolvedValue(null);
-  useVoiceStore.setState({ screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, shareAudio: true } });
+  useVoiceStore.getState().setScreenShareConfig({ shareAudio: true, audioScope: 'all', audioApps: [] });
 });
 
 afterEach(() => {
@@ -72,6 +72,20 @@ describe('stageScreenCapture with an app-excluded system-audio source', () => {
     expect(getDisplayMedia).toHaveBeenCalledWith(
       expect.objectContaining({ audio: expect.objectContaining({ restrictOwnAudio: true }) }),
     );
+    expect(addTrack).not.toHaveBeenCalled();
+  });
+
+  it('requests video alone when the selected-app source is unavailable', async () => {
+    useVoiceStore.getState().setScreenShareConfig({
+      audioScope: 'apps',
+      audioApps: [{ match: { 'application.name': 'Spotify' }, name: 'Spotify' }],
+    });
+    const { stream, addTrack } = fakeStream();
+    const getDisplayMedia = stubDisplayMedia(async () => stream);
+
+    await stageScreenCapture();
+
+    expect(getDisplayMedia).toHaveBeenCalledWith(expect.objectContaining({ audio: false }));
     expect(addTrack).not.toHaveBeenCalled();
   });
 

@@ -175,6 +175,7 @@ export class AudioManager {
     this.ctx.onstatechange = () => {
       console.log(`[AudioManager] Context state: ${this.ctx?.state}`);
       if (this.ctx?.state === 'running') {
+        void this.applyOutputDevice();
         this.notifyResumed();
       } else {
         // A suspended context stops the gate's reports; drop the last one so
@@ -243,12 +244,14 @@ export class AudioManager {
    */
   async setOutputDevice(deviceId: string): Promise<void> {
     this.desiredOutputDeviceId = deviceId;
-    await this.applyOutputDevice();
+    const voice = this.applyOutputDevice();
     // While the stream bus follows the voice output, a voice change is
     // also a stream change — including changes made from the quick
     // output popup, which only calls this setter.
     if (this.desiredStreamOutputDeviceId === STREAM_OUTPUT_FOLLOW_VOICE) {
-      await this.applyStreamOutputDevice();
+      await Promise.all([voice, this.applyStreamOutputDevice()]);
+    } else {
+      await voice;
     }
   }
 
@@ -258,7 +261,9 @@ export class AudioManager {
   }
 
   private async applyOutputDeviceOnce(): Promise<void> {
-    if (!this.ctx || !('setSinkId' in this.ctx)) return;
+    // Voice is often initialized before the page receives a gesture. Apply
+    // its sink after resume rather than queueing a switch on a suspended bus.
+    if (!this.ctx || this.ctx.state !== 'running' || !('setSinkId' in this.ctx)) return;
     const sinkId = this.desiredOutputDeviceId === 'default' ? '' : this.desiredOutputDeviceId;
     await this.setSinkIdWithRetry(this.ctx, sinkId, 'output');
   }
@@ -337,29 +342,19 @@ export class AudioManager {
 
   async resumeContext() {
     if (!this.ctx) this.initContext();
-    if (this.ctx && this.ctx.state === 'suspended') {
+    // Give both buses the same user gesture. Either resume can stay pending
+    // if autoplay is blocked, so the stream bus must start independently.
+    if (this.streamCtx) void this.resumeStreamContext();
+    if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
       try {
         await this.ctx.resume();
         console.log('[AudioManager] AudioContext resumed.');
-        // Re-apply the sink: a context created while suspended may not
-        // have taken the applyOutputDevice() call in initContext, and
-        // re-issuing setSinkId with the desired id is harmless.
-        await this.applyOutputDevice();
+        // A sink change can be pending in the browser independently of
+        // playback. Keep it off the path that starts voice and test tones.
+        void this.applyOutputDevice();
       } catch (err) {
         console.error('[AudioManager] Failed to resume context:', err);
       }
-    }
-    // The stream context is independent and may be suspended even when
-    // the voice context is not (e.g. after a tab switch). Resume it too
-    // so a first interaction brings both buses back, not just voice.
-    // No-op when it does not exist yet: it is created lazily on first
-    // stream use, and creating it here would pay for a context a user
-    // who never watches a stream does not need.
-    if (this.streamCtx) {
-      // Fire-and-forget: a stream resume() that never settles (e.g. blocked
-      // by an autoplay policy) must not hang callers that only need the
-      // voice context — playSound, joining voice, toggleMic.
-      void this.resumeStreamContext();
     }
   }
 
@@ -369,7 +364,7 @@ export class AudioManager {
    */
   async resumeStreamContext() {
     if (!this.streamCtx) this.initStreamContext();
-    if (this.streamCtx && this.streamCtx.state === 'suspended') {
+    if (this.streamCtx && (this.streamCtx.state === 'suspended' || this.streamCtx.state === 'interrupted')) {
       try {
         await this.streamCtx.resume();
         console.log('[AudioManager] Stream AudioContext resumed.');

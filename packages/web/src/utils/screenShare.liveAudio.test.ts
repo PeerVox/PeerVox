@@ -20,9 +20,15 @@ import {
 
 vi.mock('./hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('./voice', () => ({ broadcastVoiceStatus: vi.fn() }));
+const { relinkSystemAudioScope, isAppSystemAudioTrack, acquireAppExcludedSystemAudio } = vi.hoisted(() => ({
+  relinkSystemAudioScope: vi.fn(),
+  isAppSystemAudioTrack: vi.fn(),
+  acquireAppExcludedSystemAudio: vi.fn(),
+}));
 vi.mock('./systemAudioSource', () => ({
-  acquireAppExcludedSystemAudio: vi.fn().mockResolvedValue(null),
-  relinkSystemAudioScope: vi.fn().mockResolvedValue(true),
+  acquireAppExcludedSystemAudio,
+  isAppSystemAudioTrack,
+  relinkSystemAudioScope,
   currentSystemAudioScope: () => useVoiceStore.getState().screenShareConfig.audioScope === 'apps'
     ? { kind: 'apps', apps: useVoiceStore.getState().screenShareConfig.audioApps }
     : { kind: 'all' },
@@ -116,6 +122,9 @@ function installElectron(api: Partial<PeerVoxElectronAPI> | null): void {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  relinkSystemAudioScope.mockReset().mockResolvedValue(true);
+  isAppSystemAudioTrack.mockReset().mockReturnValue(false);
+  acquireAppExcludedSystemAudio.mockReset().mockResolvedValue(null);
   installElectron(null);
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getDisplayMedia } });
   useVoiceStore.setState({
@@ -324,8 +333,44 @@ describe('turning System Audio off on the desktop app', () => {
   });
 });
 
+describe('starting a share honours the audio source picked while staging', () => {
+  it('re-links the source before publishing the audio', async () => {
+    const { room, localParticipant } = fakeRoom();
+    const audio = makeTrack('audio');
+    isAppSystemAudioTrack.mockReturnValue(true);
+    // The capture was taken with the default 'all' scope; the user picked
+    // apps before Start.
+    useVoiceStore.getState().setScreenShareConfig({
+      audioScope: 'apps',
+      audioApps: [{ match: { 'application.process.binary': 'spotify' }, name: 'Spotify' }],
+    });
+
+    await publishScreenShare(room, makeStream(makeTrack('video'), audio));
+
+    expect(relinkSystemAudioScope).toHaveBeenCalledTimes(1);
+    expect(localParticipant.publishTrack).toHaveBeenCalledTimes(2);
+    expect(useVoiceStore.getState().screenShareAudio).toBe('published');
+  });
+
+  it('starts with video alone if the selected-app re-link fails', async () => {
+    isAppSystemAudioTrack.mockReturnValue(true);
+    relinkSystemAudioScope.mockResolvedValueOnce(false);
+    const { room, pubs } = fakeRoom();
+    const audio = makeTrack('audio');
+    useVoiceStore.getState().setScreenShareConfig({
+      audioScope: 'apps',
+      audioApps: [{ match: { 'application.process.binary': 'spotify' }, name: 'Spotify' }],
+    });
+
+    expect(await publishScreenShare(room, makeStream(makeTrack('video'), audio))).toBe(true);
+    expect(pubs.has(Track.Source.ScreenShareAudio)).toBe(false);
+    expect(audio.stop).toHaveBeenCalledOnce();
+  });
+});
+
 describe('changing the audio source while the share is live', () => {
   it('re-links the source in place and keeps the publication', async () => {
+    isAppSystemAudioTrack.mockReturnValue(true);
     const { room, pubs } = fakeRoom();
     const audio = makeTrack('audio');
     await publishScreenShare(room, makeStream(makeTrack('video'), audio));
@@ -340,9 +385,12 @@ describe('changing the audio source while the share is live', () => {
     expect(useVoiceStore.getState().screenShareAudio).toBe('published');
   });
 
-  it('does not re-link a loopback capture, whose scope is the whole mix', async () => {
-    const { room } = fakeRoom();
-    await publishScreenShare(room, makeStream(makeTrack('video'), makeTrack('audio')));
+  it('replaces an existing loopback track with selected-app audio', async () => {
+    const { room, pubs } = fakeRoom();
+    const loopback = makeTrack('audio');
+    const filtered = makeTrack('audio', 'filtered');
+    acquireAppExcludedSystemAudio.mockResolvedValue(filtered);
+    await publishScreenShare(room, makeStream(makeTrack('video'), loopback));
 
     useVoiceStore.getState().setScreenShareConfig({
       audioScope: 'apps',
@@ -350,7 +398,21 @@ describe('changing the audio source while the share is live', () => {
     });
     await syncScreenShareAudio(room);
 
-    expect(useVoiceStore.getState().screenShareAudio).toBe('published');
+    expect(loopback.stop).toHaveBeenCalledOnce();
+    expect(pubs.get(Track.Source.ScreenShareAudio)?.track.mediaStreamTrack).toBe(filtered);
+  });
+
+  it('withdraws audio when the last selected app is removed', async () => {
+    const { room, pubs } = fakeRoom();
+    const audio = makeTrack('audio');
+    await publishScreenShare(room, makeStream(makeTrack('video'), audio));
+
+    useVoiceStore.getState().setScreenShareConfig({ audioScope: 'apps', audioApps: [] });
+    await syncScreenShareAudio(room);
+
+    expect(audio.stop).toHaveBeenCalledOnce();
+    expect(pubs.has(Track.Source.ScreenShareAudio)).toBe(false);
+    expect(acquireAppExcludedSystemAudio).not.toHaveBeenCalled();
   });
 });
 

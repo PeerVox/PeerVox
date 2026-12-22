@@ -201,6 +201,48 @@ describe('screen-share media options', () => {
     );
   });
 
+  it('requests video alone and drops loopback returned by an older desktop handler', async () => {
+    const setScreenShareAudioPreference = vi.fn();
+    const startSystemAudio = vi.fn().mockResolvedValue({ ok: true, label: 'vencord-screen-share' });
+    const stopSystemAudio = vi.fn().mockResolvedValue(undefined);
+    (window as { backspace?: unknown }).backspace = {
+      startSystemAudio,
+      stopSystemAudio,
+      setScreenShareAudioPreference,
+    };
+    const appTrack = {
+      stop: vi.fn(),
+      addEventListener: vi.fn(),
+      readyState: 'live',
+    } as unknown as MediaStreamTrack;
+    const getUserMedia = vi.fn().mockResolvedValue({ getAudioTracks: () => [appTrack] });
+    const enumerateDevices = vi.fn().mockResolvedValue([
+      { kind: 'audioinput', label: 'vencord-screen-share', deviceId: 'virt-1' },
+    ]);
+    const video = makeTrack('video');
+    const loopback = makeTrack('audio');
+    const audioTracks: MediaStreamTrack[] = [loopback];
+    const getDisplayMedia = vi.fn().mockResolvedValue({
+      getTracks: () => [video],
+      getVideoTracks: () => [video],
+      getAudioTracks: () => audioTracks,
+      addTrack: (track: MediaStreamTrack) => { audioTracks.push(track); },
+    } as unknown as MediaStream);
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getDisplayMedia, getUserMedia, enumerateDevices },
+    });
+
+    const staged = await stageScreenCapture();
+
+    expect(setScreenShareAudioPreference).toHaveBeenCalledWith(false);
+    expect(getDisplayMedia).toHaveBeenCalledWith(expect.objectContaining({ audio: false }));
+    expect(loopback.stop).toHaveBeenCalledOnce();
+    expect(staged.getAudioTracks()).toContain(appTrack);
+    appTrack.stop();
+    delete (window as { backspace?: unknown }).backspace;
+  });
+
   it('keeps the measured Gaming/Text adaptation and dynacast-managed VP8 backup without the ignored minBitrate member', () => {
     const base = useVoiceStore.getState().screenShareConfig;
     const gaming = buildScreenShareOptions({ ...base, mode: 'gaming' });
