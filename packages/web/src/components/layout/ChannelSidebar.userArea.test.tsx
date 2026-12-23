@@ -24,8 +24,8 @@ import { useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
 import { ChannelSidebar } from './ChannelSidebar';
 
-const jannis: User = {
-  id: 'jannis', username: 'jannis', displayName: 'Jannis', avatar: null, banner: null,
+const jasper: User = {
+  id: 'jasper', username: 'jasper', displayName: 'Jasper', avatar: null, banner: null,
   accentColor: null, avatarColor: null, bio: null, status: 'online', customStatus: null,
   isAdmin: false, createdAt: 1, homeInstance: null, homeUserId: null, replicatedInstances: [],
 };
@@ -42,7 +42,7 @@ function renderSidebar() {
 
 /** The avatar + name area at the bottom of the sidebar. */
 function userArea(): HTMLElement {
-  const area = screen.getByText('@jannis').closest<HTMLElement>('[role="button"]');
+  const area = screen.getByText('@jasper').closest<HTMLElement>('[role="button"]');
   if (!area) throw new Error('no user area');
   return area;
 }
@@ -51,7 +51,7 @@ beforeEach(() => {
   useChatStore.setState({ currentChannelId: null });
   useSpaceStore.setState({ spaces: [], currentSpaceId: null, channels: [], dmChannels: [] });
   useUIStore.setState({ showDms: true, isMobile: false, userProfilePopout: closedPopout });
-  useAuthStore.setState({ user: jannis, trueHomeStatus: null });
+  useAuthStore.setState({ user: jasper, trueHomeStatus: null });
 });
 
 afterEach(() => {
@@ -63,10 +63,10 @@ describe('ChannelSidebar user area', () => {
   it('opens the own profile card with the status picker from the name', async () => {
     renderSidebar();
 
-    await userEvent.click(screen.getByText('@jannis'));
+    await userEvent.click(screen.getByText('@jasper'));
 
     const popout = useUIStore.getState().userProfilePopout;
-    expect(popout.user?.id).toBe('jannis');
+    expect(popout.user?.id).toBe('jasper');
     expect(popout.origin).toBe('');
     expect(popout.statusPicker).toBe(true);
   });
@@ -85,7 +85,7 @@ describe('ChannelSidebar user area', () => {
     const avatarBox = userArea().querySelector('[data-avatar]')!.parentElement!;
     vi.spyOn(avatarBox, 'getBoundingClientRect').mockReturnValue(avatarRect);
 
-    await userEvent.click(screen.getByText('@jannis'));
+    await userEvent.click(screen.getByText('@jasper'));
 
     expect(useUIStore.getState().userProfilePopout.anchor).toEqual(avatarRect);
   });

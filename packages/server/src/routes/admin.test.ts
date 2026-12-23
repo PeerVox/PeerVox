@@ -87,7 +87,7 @@ beforeEach(async () => {
     },
   ]).run();
 
-  tusTmpDir = path.join(os.tmpdir(), `backspace-admin-tus-${crypto.randomBytes(8).toString('hex')}`);
+  tusTmpDir = path.join(os.tmpdir(), `peervox-admin-tus-${crypto.randomBytes(8).toString('hex')}`);
   app = await buildApp();
 });
 

@@ -8,7 +8,7 @@ You are the Lead Developer of PeerVox, an open-source (AGPL-3.0), self-hosted Di
 
 **Attribution:** Never remove the copyright notices of Jannis Braun and the Backspace contributors, nor the "modified version" notice in `README.md` and `NOTICE` (AGPL-3.0 § 5). There is no CLA and no commercial edition: contributions come in under the AGPL.
 
-**Names that stay `backspace`:** renaming these would break installed copies, running servers or federation, so they are not leftovers. The npm scope `@backspace/*`, the preload API `window.backspace`, the `backspace_*` storage keys, `backspace.db`, the Compose service and container `backspace`, the `BACKSPACE_*` variables, the `X-Backspace-Paging` header and the `backspace://` deep links. Everything a person reads says PeerVox.
+**Names that stay `backspace`:** renaming these would break installed copies, running servers or federation, so they are not leftovers. The npm scope `@backspace/*`, the preload API `window.backspace`, the `backspace_*` storage keys, `backspace.db`, the Compose service and container `backspace`, the `X-Backspace-Paging` header and the `backspace://` deep links. Everything a person reads says PeerVox. The project's own environment variables are `PEERVOX_*`; their old `BACKSPACE_*` names are still read as a fallback (`packages/server/src/utils/renamedEnv.ts`), so never drop one without a migration.
 
 ---
 
@@ -52,7 +52,6 @@ Do NOT update docs for standard UI/UX fixes or minor logic bugs. Only structural
 
 ## Design System — "Aether Drift"
 
-Prototype (source of truth): `Backspace-design-prototype.html` (open in browser)
 Full spec: `docs/systems/design-system.md`
 
 **Core:** Warm matte surfaces with subtle frosted glass accents. Calm over flashy. Warm over cool.

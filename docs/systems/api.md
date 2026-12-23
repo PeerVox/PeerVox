@@ -466,7 +466,7 @@ Three directory facts, reported separately because folding any two of them leave
 
 `instanceId` (`InstanceInfoResponse.instanceId`, `string`) is this instance's persistent **epoch** — the incarnation UUID minted once by `ensureDefaults` and stable across restarts (see `database.md → Instance Settings`). It is served here (unauthenticated, credential-free) purely as a **detection** signal: `probePeerReachable` reads it to observe that a peer behind a known origin has been factory-reset (a changed epoch). It is **never** written to a peer's trusted baseline from this channel — only the authenticated `/federation/epoch`, relay envelope, and handshake do that. See `federation.md` "Instance Epoch".
 
-`sourceCodeUrl` (`string`) and `commit` (`string | null`) implement the **AGPL-3.0 § 13 network-use source offer**: every network user (and federated peer) can obtain the Corresponding Source of the exact version this instance is running. `sourceCodeUrl` comes from `config.sourceCodeUrl` (env `BACKSPACE_SOURCE_URL`, default `https://github.com/PeerVox/PeerVox`) — operators who modify PeerVox MUST set it to their fork's source. `commit` comes from `config.commit` (env `BACKSPACE_COMMIT`, injected at Docker build via `--build-arg`; `null` in local dev). The web client surfaces `sourceCodeUrl`/`version` via the `SourceCodeLink` component on settings sidebars and the pre-auth login/register pages; the desktop app exposes it via the tray + app menus ("Source code (AGPL)") and the native About panel.
+`sourceCodeUrl` (`string`) and `commit` (`string | null`) implement the **AGPL-3.0 § 13 network-use source offer**: every network user (and federated peer) can obtain the Corresponding Source of the exact version this instance is running. `sourceCodeUrl` comes from `config.sourceCodeUrl` (env `PEERVOX_SOURCE_URL`, default `https://github.com/PeerVox/PeerVox`) — operators who modify PeerVox MUST set it to their fork's source. `commit` comes from `config.commit` (env `PEERVOX_COMMIT`, injected at Docker build via `--build-arg`; `null` in local dev). The web client surfaces `sourceCodeUrl`/`version` via the `SourceCodeLink` component on settings sidebars and the pre-auth login/register pages; the desktop app exposes it via the tray + app menus ("Source code (AGPL)") and the native About panel.
 
 ## Settings (`routes/settings.ts`)
 ```
@@ -542,7 +542,7 @@ for `./update.sh`, which the panel points at instead.
 
 The GitHub lookup runs only on this request path, never on a timer, and is cached
 6h (failures for a tenth of that). `?refresh=true` bypasses the cache for an
-explicit re-check but cannot bypass `BACKSPACE_UPDATE_CHECK=false`, which makes
+explicit re-check but cannot bypass `PEERVOX_UPDATE_CHECK=false`, which makes
 the endpoint return `checkEnabled: false, reason: 'disabled'` without opening a
 socket. Every network failure is soft: `state: 'unknown'` with a `reason`, never a
 5xx, so the panel always reports the running version.

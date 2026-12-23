@@ -236,7 +236,7 @@ describe('upgrading through initDatabase from every database shape in the field'
   const savedEnv = { DB_PATH: process.env.DB_PATH, BACKUP_DISABLED: process.env.BACKUP_DISABLED };
 
   beforeAll(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backspace-pre-squash-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'peervox-pre-squash-'));
     shapes.preSquash = path.join(dir, 'pre-squash.db');
     shapes.squashed = path.join(dir, 'squashed.db');
     shapes.empty = path.join(dir, 'empty.db');

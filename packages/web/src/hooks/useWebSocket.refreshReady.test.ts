@@ -98,7 +98,7 @@ function ready(readyUser: User, spaces: unknown[] = []): Record<string, unknown>
   } satisfies Partial<Record<keyof Extract<ServerEvent, { type: 'ready' }> | 'type', unknown>>;
 }
 
-const jannis = user({ id: 'jannis' });
+const jasper = user({ id: 'jasper' });
 const DM = 'dm-1';
 const cached = [{ id: '41', channelId: '', userId: 'u-bob', content: 'hello' }] as unknown as MessageWithUser[];
 const loadMessages = vi.fn(() => Promise.resolve(true));
@@ -162,7 +162,7 @@ beforeEach(() => {
   FakeWebSocket.all = [];
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
-  useAuthStore.setState({ user: jannis, trueHomeStatus: null });
+  useAuthStore.setState({ user: jasper, trueHomeStatus: null });
   loadMessages.mockClear();
   loadSpaceDetail.mockClear();
   useChatStore.setState({
@@ -184,7 +184,7 @@ afterEach(() => {
 describe('ready on a socket (issue #374)', () => {
   it('refetches the message cache on the first ready of a connection, which may have missed messages', () => {
     const home = homeSocket();
-    home.deliver(ready(jannis));
+    home.deliver(ready(jasper));
 
     expect(dmCacheKept()).toBe(false);
     expect(loadMessages).toHaveBeenCalledWith(DM, true);
@@ -192,12 +192,12 @@ describe('ready on a socket (issue #374)', () => {
 
   it('keeps the message cache on a later ready of the same connection', () => {
     const home = homeSocket();
-    home.deliver(ready(jannis));
+    home.deliver(ready(jasper));
     useChatStore.setState({ messages: new Map([[DM, cached]]), hasMore: new Map([[DM, false]]) });
     loadMessages.mockClear();
 
     // An instance still on 1.7.0 sends a full ready as a permission refresh.
-    home.deliver(ready(jannis));
+    home.deliver(ready(jasper));
 
     expect(dmCacheKept()).toBe(true);
     expect(loadMessages).not.toHaveBeenCalled();
@@ -205,13 +205,13 @@ describe('ready on a socket (issue #374)', () => {
 
   it('refetches again after a reconnect', () => {
     const first = homeSocket();
-    first.deliver(ready(jannis));
+    first.deliver(ready(jasper));
     disconnectInstance('');
     useChatStore.setState({ messages: new Map([[DM, cached]]), hasMore: new Map([[DM, false]]) });
     loadMessages.mockClear();
 
     const second = homeSocket();
-    second.deliver(ready(jannis));
+    second.deliver(ready(jasper));
 
     expect(dmCacheKept()).toBe(false);
     expect(loadMessages).toHaveBeenCalledWith(DM, true);
@@ -222,7 +222,7 @@ describe('ready on a remote instance socket', () => {
   it('reloads the open channel on the first ready of the connection', () => {
     openRemoteChannel();
     const remote = remoteSocket();
-    remote.deliver(ready(jannis, [remoteSpace]));
+    remote.deliver(ready(jasper, [remoteSpace]));
 
     expect(loadSpaceDetail).toHaveBeenCalledWith(REMOTE_SPACE);
     expect(remoteCacheKept()).toBe(false);
@@ -232,7 +232,7 @@ describe('ready on a remote instance socket', () => {
   it('keeps the open channel and its cache on a later ready of the same connection', () => {
     openRemoteChannel();
     const remote = remoteSocket();
-    remote.deliver(ready(jannis, [remoteSpace]));
+    remote.deliver(ready(jasper, [remoteSpace]));
     useChatStore.setState({
       messages: new Map([[REMOTE_CHANNEL, remoteCached]]),
       hasMore: new Map([[REMOTE_CHANNEL, false]]),
@@ -241,7 +241,7 @@ describe('ready on a remote instance socket', () => {
     loadSpaceDetail.mockClear();
 
     // A permission refresh from an instance still on 1.7.0.
-    remote.deliver(ready(jannis, [remoteSpace]));
+    remote.deliver(ready(jasper, [remoteSpace]));
 
     expect(loadSpaceDetail).toHaveBeenCalledWith(REMOTE_SPACE);
     expect(remoteCacheKept()).toBe(true);
@@ -251,7 +251,7 @@ describe('ready on a remote instance socket', () => {
   it('reloads again after the remote connection is re-established', () => {
     openRemoteChannel();
     const first = remoteSocket();
-    first.deliver(ready(jannis, [remoteSpace]));
+    first.deliver(ready(jasper, [remoteSpace]));
     disconnectInstance(REMOTE);
     useChatStore.setState({
       messages: new Map([[REMOTE_CHANNEL, remoteCached]]),
@@ -260,7 +260,7 @@ describe('ready on a remote instance socket', () => {
     loadMessages.mockClear();
 
     const second = remoteSocket();
-    second.deliver(ready(jannis, [remoteSpace]));
+    second.deliver(ready(jasper, [remoteSpace]));
 
     expect(remoteCacheKept()).toBe(false);
     expect(loadMessages).toHaveBeenCalledWith(REMOTE_CHANNEL, true);

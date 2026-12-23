@@ -177,7 +177,7 @@ fi
 
 # The reference compose will actually deploy, which is not necessarily the one
 # the running container was created from. An operator who repins
-# BACKSPACE_IMAGE_TAG in .env changes the former without touching the latter, so
+# PEERVOX_IMAGE_TAG in .env changes the former without touching the latter, so
 # rolling back against the running container's reference would restore the old
 # image under a name compose no longer looks at, and the failed version would
 # come straight back up.
@@ -191,14 +191,18 @@ fi
 # prebuilt | source | unknown. install.sh records this after its pull/build
 # decision resolves. Absent on installs that predate that, which map to unknown
 # and are handled by looking at the image reference instead.
-INSTALL_CHANNEL="$(env_val BACKSPACE_INSTALL_CHANNEL)"
+# The BACKSPACE_ name is what install.sh wrote up to 1.15.0-rc.1.
+INSTALL_CHANNEL="$(env_val PEERVOX_INSTALL_CHANNEL)"
+if [[ -z "$INSTALL_CHANNEL" ]]; then
+  INSTALL_CHANNEL="$(env_val BACKSPACE_INSTALL_CHANNEL)"
+fi
 if [[ -z "$INSTALL_CHANNEL" ]]; then
   if [[ "$IMAGE_REF" == *"/"*"/"* || "$IMAGE_REF" == ghcr.io/* || "$IMAGE_REF" == *.*/* ]]; then
     INSTALL_CHANNEL="prebuilt"
   else
     INSTALL_CHANNEL="unknown"
   fi
-  info "No BACKSPACE_INSTALL_CHANNEL in .env; inferred '$INSTALL_CHANNEL' from $IMAGE_REF."
+  info "No PEERVOX_INSTALL_CHANNEL in .env; inferred '$INSTALL_CHANNEL' from $IMAGE_REF."
 fi
 
 echo ""
@@ -348,7 +352,7 @@ case "$INSTALL_CHANNEL" in
     fi
     # AGPL-3.0 § 13: bake the commit so /api/instance/info advertises the exact
     # build, the same way install.sh does.
-    if ! $COMPOSE build --build-arg BACKSPACE_COMMIT="$build_commit" "$SERVICE"; then
+    if ! $COMPOSE build --build-arg PEERVOX_COMMIT="$build_commit" "$SERVICE"; then
       error "The build failed. Nothing was restarted, so your instance is untouched."
       exit 1
     fi

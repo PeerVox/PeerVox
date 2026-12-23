@@ -377,7 +377,7 @@
     "upToDate": "You are on the latest release.",
     "disabled": {
       "title": "Update checks are turned off",
-      "description": "This instance will not contact GitHub. Set <code>BACKSPACE_UPDATE_CHECK=true</code> in your <code>.env</code> to allow the lookup, or check the releases page yourself."
+      "description": "This instance will not contact GitHub. Set <code>PEERVOX_UPDATE_CHECK=true</code> in your <code>.env</code> to allow the lookup, or check the releases page yourself."
     },
     "rateLimited": {
       "title": "GitHub rate-limited the lookup",

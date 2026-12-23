@@ -43,7 +43,7 @@ import { ALL_PERMISSIONS, permissionsToString } from '../../utils/permissions';
 const ORBIT = 'https://orbit.example';
 const CHANNEL = 'orbit-chan';
 
-const me = { id: 'n-1', username: 'jannis', displayName: 'Jannis', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
+const me = { id: 'n-1', username: 'jasper', displayName: 'Jasper', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
 const orbitMira = { id: 'n-1', username: 'mira', displayName: 'Mira', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
 
 const miraMessage: MessageWithUser = {
@@ -96,7 +96,7 @@ describe('pending bubbles on another instance', () => {
     await screen.findByText('my upload');
 
     // Not folded into the group of orbit's user who has the session row's id.
-    fireEvent.click(await screen.findByText('Jannis'));
+    fireEvent.click(await screen.findByText('Jasper'));
     expect(openUserProfile).toHaveBeenCalledTimes(1);
     const [row, origin] = openUserProfile.mock.calls[0] as [User, string];
     expect(origin).toBe(ORBIT);
@@ -114,7 +114,7 @@ describe('pending bubbles on another instance', () => {
     useChatStore.setState({ messages: new Map([[CHANNEL, [otherMessage]]]) });
     renderList();
     await screen.findByText('my upload');
-    fireEvent.click(await screen.findByText('Jannis'));
+    fireEvent.click(await screen.findByText('Jasper'));
     const [row, origin] = openUserProfile.mock.calls[0] as [User, string];
     expect(origin).toBe('');
     expect(row).toBe(me);

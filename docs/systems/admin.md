@@ -180,8 +180,8 @@ No authentication. Returns:
   version: string;     // config.version, read from packages/server/package.json
   registrationOpen: boolean;  // DB setting overrides env if non-null
   federatedRegistrationOpen: boolean;  // NOT NULL DEFAULT 1; gates federated-account creation
-  sourceCodeUrl: string;      // AGPL § 13; config.sourceCodeUrl (env BACKSPACE_SOURCE_URL)
-  commit: string | null;      // AGPL § 13; config.commit (env BACKSPACE_COMMIT, build-injected)
+  sourceCodeUrl: string;      // AGPL § 13; config.sourceCodeUrl (env PEERVOX_SOURCE_URL)
+  commit: string | null;      // AGPL § 13; config.commit (env PEERVOX_COMMIT, build-injected)
   instanceId: string;         // Persistent per-instance epoch (incarnation UUID); getInstanceId()
   directoryConfigured: boolean;  // config.directory.endpoint !== '' alone; every surface that promises the directory gates on it
   directoryAvailable: boolean;  // directoryConfigured AND instanceSettings.directoryBrowseEnabled; the Explore page gates its Outer Space section on it
@@ -196,7 +196,7 @@ Registration resolution order: `instance_settings.registrationOpen` (if not null
 
 `federatedRegistrationOpen` is consumed by the Connections UI (client-federation.md) to decide whether to surface the "create federated account on this instance" affordance.
 
-`sourceCodeUrl` / `commit` implement the **AGPL-3.0 § 13 network-use source offer**. `sourceCodeUrl` defaults to this project's repository and is overridable via `BACKSPACE_SOURCE_URL` — operators running a modified build MUST point it at their fork so network users get the source of the version actually running. `commit` is injected at Docker build time (`install.sh` and the release workflow pass `--build-arg BACKSPACE_COMMIT=$(git rev-parse --short HEAD)` → Dockerfile `ARG`/`ENV` → `config.commit`); it is `null` in local dev. These are not admin-editable settings — they are deployment/config values, deliberately exposed on this unauthenticated endpoint for transparency to anonymous users and federated peers.
+`sourceCodeUrl` / `commit` implement the **AGPL-3.0 § 13 network-use source offer**. `sourceCodeUrl` defaults to this project's repository and is overridable via `PEERVOX_SOURCE_URL` — operators running a modified build MUST point it at their fork so network users get the source of the version actually running. `commit` is injected at Docker build time (`install.sh` and the release workflow pass `--build-arg PEERVOX_COMMIT=$(git rev-parse --short HEAD)` → Dockerfile `ARG`/`ENV` → `config.commit`); it is `null` in local dev. These are not admin-editable settings — they are deployment/config values, deliberately exposed on this unauthenticated endpoint for transparency to anonymous users and federated peers.
 
 ### General Instance Settings
 
@@ -331,11 +331,11 @@ ever matters, is a longer failure TTL rather than a narrower trigger.
   parse as `major.minor.patch`. Running *ahead* of the latest release reports
   `up-to-date`, so a maintainer on an unreleased build is not told to downgrade.
 
-**`BACKSPACE_UPDATE_CHECK=false`** disables the lookup outright. The endpoint
+**`PEERVOX_UPDATE_CHECK=false`** disables the lookup outright. The endpoint
 then returns `checkEnabled: false, reason: 'disabled'` without opening a socket,
 and `?refresh=true` cannot override it.
 
-**`BACKSPACE_INSTALL_CHANNEL`** (`prebuilt` | `source`) is written to `.env` by
+**`PEERVOX_INSTALL_CHANNEL`** (`prebuilt` | `source`) is written to `.env` by
 `install.sh` after its pull-or-build decision resolves, so a fallback-to-build is
 recorded truthfully. Absent on older installs, which report `unknown`; the panel
 then shows both sets of manual commands rather than guessing. `./update.sh` reads

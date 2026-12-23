@@ -39,7 +39,7 @@ describe('space owner title migration', () => {
   });
 
   it('is included in the real migration journal and survives closing and reopening the database', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backspace-owner-title-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'peervox-owner-title-'));
     const filename = path.join(dir, 'db.sqlite');
     let db = new Database(filename);
     try {

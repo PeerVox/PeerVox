@@ -5,7 +5,7 @@
  * Only the web client reads these, so they live here and not in `shared`,
  * which holds contracts between packages. They point at the project this build
  * comes from: the PeerVox page is about the project. The instance's own source offer (a
- * fork's `BACKSPACE_SOURCE_URL`) comes from `GET /api/instance/info`, never
+ * fork's `PEERVOX_SOURCE_URL`) comes from `GET /api/instance/info`, never
  * from here.
  *
  * Both optional targets ship as null. A null `funding` or `community` hides its card,

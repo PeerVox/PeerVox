@@ -26,8 +26,8 @@
 #     INSTANCE_NAME="My Chat" \
 #     ./install.sh
 #
-#   BACKSPACE_BUILD=true ./install.sh  Force a local from-source build instead of
-#                                      pulling the prebuilt image (fork operators).
+#   PEERVOX_BUILD=true ./install.sh  Force a local from-source build instead of
+#                                    pulling the prebuilt image (fork operators).
 # ============================================================
 
 set -euo pipefail
@@ -717,13 +717,13 @@ build_from_source() {
   else
     info "Building PeerVox image (first build takes a few minutes)..."
   fi
-  $COMPOSE build --build-arg BACKSPACE_COMMIT="$BUILD_COMMIT"
+  $COMPOSE build --build-arg PEERVOX_COMMIT="$BUILD_COMMIT"
 }
 
 # Default path: pull the prebuilt multi-arch image (fast, and it spares weak/ARM
 # hosts the ~1.6GB local build that OOMs small boxes). Fall back to a from-source
 # build if the image can't be pulled (not published yet, private, or offline), or
-# if the operator forces a build (BACKSPACE_BUILD=true — e.g. running a fork).
+# if the operator forces a build (PEERVOX_BUILD=true — e.g. running a fork).
 # Records which path this install actually took, so ./update.sh knows whether to
 # pull an image or rebuild, and the admin Updates panel can say which it is.
 # Written *after* the decision resolves rather than alongside the rest of .env,
@@ -732,13 +732,13 @@ build_from_source() {
 record_install_channel() {
   local channel="$1"
   local tmp
-  if [[ -f .env ]] && grep -q '^BACKSPACE_INSTALL_CHANNEL=' .env; then
+  if [[ -f .env ]] && grep -qE '^(PEERVOX|BACKSPACE)_INSTALL_CHANNEL=' .env; then
     # Rewritten through a temp file rather than with sed -i: GNU and BSD sed
     # disagree about -i, and this script is also read on macOS.
     tmp="$(mktemp)"
     while IFS= read -r line || [[ -n "$line" ]]; do
-      if [[ "$line" == BACKSPACE_INSTALL_CHANNEL=* ]]; then
-        printf '%s\n' "BACKSPACE_INSTALL_CHANNEL=${channel}"
+      if [[ "$line" == PEERVOX_INSTALL_CHANNEL=* || "$line" == BACKSPACE_INSTALL_CHANNEL=* ]]; then
+        printf '%s\n' "PEERVOX_INSTALL_CHANNEL=${channel}"
       else
         printf '%s\n' "$line"
       fi
@@ -749,17 +749,18 @@ record_install_channel() {
 
 # How this instance gets its image: prebuilt | source
 # Written by install.sh after the pull-or-build decision. ./update.sh reads it.
-BACKSPACE_INSTALL_CHANNEL=${channel}
+PEERVOX_INSTALL_CHANNEL=${channel}
 EOF
   fi
 }
 
-if [[ "${BACKSPACE_BUILD:-false}" == "true" ]]; then
-  info "BACKSPACE_BUILD=true — building from source (skipping the prebuilt image)."
+# The BACKSPACE_* names used up to 1.15.0-rc.1 are still read as a fallback.
+if [[ "${PEERVOX_BUILD:-${BACKSPACE_BUILD:-false}}" == "true" ]]; then
+  info "PEERVOX_BUILD=true — building from source (skipping the prebuilt image)."
   build_from_source
   record_install_channel source
 else
-  image_ref="${BACKSPACE_IMAGE:-ghcr.io/peervox/peervox}:${BACKSPACE_IMAGE_TAG:-latest}"
+  image_ref="${PEERVOX_IMAGE:-${BACKSPACE_IMAGE:-ghcr.io/peervox/peervox}}:${PEERVOX_IMAGE_TAG:-${BACKSPACE_IMAGE_TAG:-latest}}"
   info "Fetching prebuilt image ${image_ref} ..."
   if $COMPOSE pull backspace; then
     success "Pulled prebuilt image"

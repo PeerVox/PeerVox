@@ -83,7 +83,7 @@ True quit only happens via:
 
 ### URL Loading Priority
 
-1. `BACKSPACE_URL` environment variable (managed deployments)
+1. `PEERVOX_URL` environment variable (managed deployments)
 2. Saved instance URL from `{userData}/instance-url.json`
 3. No URL: loads `resources/instance-picker.html` (local HTML file)
 

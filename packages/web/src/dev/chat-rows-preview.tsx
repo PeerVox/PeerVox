@@ -105,7 +105,7 @@ function person(id: string, username: string, displayName: string | null, avatar
   } as User;
 }
 
-const ME = person('me', 'jannis', 'Jannis', 'lavender');
+const ME = person('me', 'jasper', 'Jasper', 'lavender');
 const MIRA = person('mira', 'mira', 'Mira', 'mint');
 const OSKAR = person('oskar', 'oskar', 'Oskar', 'peach');
 const TOVE = person('tove', 'tove@orbit.example', 'Tove', 'sky', 'orbit.example');

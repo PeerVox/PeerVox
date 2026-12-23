@@ -33,6 +33,7 @@ import {
   LOGIN_ITEM_NAME,
   REPOSITORY_URL,
   deepLinkFromArgs,
+  instanceUrlFromEnv,
   normalizeDeepLink,
 } from './identity';
 import {
@@ -123,7 +124,7 @@ const knownInstanceOrigins = new Set<string>();
  * Falls back to this project's repository when no instance is loaded or the probe fails.
  */
 async function resolveSourceUrl(): Promise<string> {
-  let base: string | null = process.env.BACKSPACE_URL ?? loadInstanceUrl();
+  let base: string | null = instanceUrlFromEnv(process.env) ?? loadInstanceUrl();
   if (!base && mainWindow && !mainWindow.isDestroyed()) {
     const current = mainWindow.webContents.getURL();
     if (current.startsWith('http://') || current.startsWith('https://')) base = current;
@@ -448,10 +449,10 @@ function createWindow(): void {
   }
 
   // URL resolution priority:
-  // 1. BACKSPACE_URL env var (managed deployments)
+  // 1. PEERVOX_URL env var (managed deployments)
   // 2. Saved instance URL from picker
   // 3. No URL → show instance picker
-  const envUrl = process.env.BACKSPACE_URL;
+  const envUrl = instanceUrlFromEnv(process.env);
   if (envUrl) {
     mainWindow.loadURL(envUrl);
   } else {

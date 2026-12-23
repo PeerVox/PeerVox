@@ -22,7 +22,7 @@ function user(id: string, username: string, displayName: string | null = null, h
   return { id, username, displayName, avatar: null, createdAt: 1, homeInstance, homeUserId: homeInstance ? `${id}-home` : null } as unknown as User;
 }
 
-const ME = user('me', 'jannis', 'Jannis');
+const ME = user('me', 'jasper', 'Jasper');
 const MIRA = user('mira', 'mira', 'Mira');
 const TOVE_STUB = user('tove-local', 'tove@orbit.example', null, 'orbit.example');
 

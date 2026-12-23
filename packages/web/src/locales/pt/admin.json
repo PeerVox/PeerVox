@@ -391,7 +391,7 @@
     "upToDate": "Você está na versão mais recente.",
     "disabled": {
       "title": "As verificações de atualização estão desativadas",
-      "description": "Esta instância não entrará em contato com o GitHub. Defina <code>BACKSPACE_UPDATE_CHECK=true</code> no seu <code>.env</code> para permitir a consulta ou verifique a página de versões manualmente."
+      "description": "Esta instância não entrará em contato com o GitHub. Defina <code>PEERVOX_UPDATE_CHECK=true</code> no seu <code>.env</code> para permitir a consulta ou verifique a página de versões manualmente."
     },
     "rateLimited": {
       "title": "O GitHub limitou a consulta por taxa",

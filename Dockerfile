@@ -150,10 +150,13 @@ ENV UPLOAD_DIR=/app/data/uploads
 
 # AGPL-3.0 § 13 source offer: bake the running build's git commit into the image
 # so GET /api/instance/info can advertise the exact version. Passed via
-# --build-arg BACKSPACE_COMMIT=$(git rev-parse --short HEAD) (see install.sh /
+# --build-arg PEERVOX_COMMIT=$(git rev-parse --short HEAD) (see install.sh /
 # docker-compose.yml). Empty when git is unavailable → server treats as null.
+# BACKSPACE_COMMIT is the name up to 1.15.0-rc.1: an update.sh from that release
+# still passes it, because it pulls this file while it is already running.
 ARG BACKSPACE_COMMIT=""
-ENV BACKSPACE_COMMIT=$BACKSPACE_COMMIT
+ARG PEERVOX_COMMIT=""
+ENV PEERVOX_COMMIT=${PEERVOX_COMMIT:-$BACKSPACE_COMMIT}
 
 EXPOSE 3000
 

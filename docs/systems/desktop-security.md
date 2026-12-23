@@ -65,7 +65,7 @@ Why:
 `main.ts` attaches a `will-navigate` listener to the main window's `webContents` (see `createWindow()`, right after the existing `setWindowOpenHandler`). Its decision logic lives in `navigationPolicy.ts`'s `isNavigationAllowed()`, which is unit-tested independently of Electron.
 
 **Mechanism:** Electron's `will-navigate` event fires only for page/user-initiated top-level navigation — a clicked link, a `window.location` assignment from renderer JS, a meta-refresh. It does **not** fire for main-process-initiated `webContents.loadURL()` / `loadFile()` / `back()` / `forward()` calls. This app's three legitimate top-level navigation paths are all main-process calls:
-- The initial instance load (`BACKSPACE_URL` env var or a saved instance URL) — `loadURL()`.
+- The initial instance load (`PEERVOX_URL` env var or a saved instance URL) — `loadURL()`.
 - The `file://` instance picker (no saved/env instance) — `loadFile()`.
 - Cross-instance switching (`set-instance-url` IPC handler) and disconnecting back to the picker (`clear-instance-url` IPC handler) — both `loadURL()`/`loadFile()`.
 

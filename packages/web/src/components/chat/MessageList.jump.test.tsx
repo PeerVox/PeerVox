@@ -48,7 +48,7 @@ function user(id: string, username: string): User {
   return { id, username, displayName: null, avatar: null, createdAt: 1 } as unknown as User;
 }
 
-const me = user('me', 'jannis');
+const me = user('me', 'jasper');
 const mira = user('u-mira', 'mira');
 
 function msg(id: string, content: string, extra: Partial<MessageWithUser> = {}): MessageWithUser {

@@ -36,8 +36,8 @@ const ORBIT = 'https://orbit.example';
 const CHANNEL = 'orbit-chan';
 const MESSAGE = 'msg-1';
 
-const me = { id: 'n-1', username: 'jannis', displayName: 'Jannis', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
-const orbitMe = { ...me, id: 'o-7', username: 'jannis@localhost:3000', homeInstance: 'localhost:3000', homeUserId: 'n-1' } as User;
+const me = { id: 'n-1', username: 'jasper', displayName: 'Jasper', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
+const orbitMe = { ...me, id: 'o-7', username: 'jasper@localhost:3000', homeInstance: 'localhost:3000', homeUserId: 'n-1' } as User;
 const orbitMira = { id: 'o-2', username: 'mira', displayName: 'Mira', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
 
 function message(reactions: Reaction[] = []): MessageWithUser {

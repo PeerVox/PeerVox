@@ -91,7 +91,7 @@ const USER_A_ID = 'user-a';
 const USER_B_ID = 'user-b';
 
 beforeEach(async () => {
-  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'backspace-tus-test-'));
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'peervox-tus-test-'));
 
   sqlite = new Database(':memory:');
   sqlite.pragma('foreign_keys = ON');

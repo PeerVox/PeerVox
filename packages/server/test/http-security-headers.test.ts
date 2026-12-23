@@ -41,7 +41,7 @@ describe('HTTP security headers, LiveKit unconfigured', () => {
     // inherits process.env, so the fixture written below is the file the
     // instance serves, and nothing lands in the working tree.
     previousUploadDir = process.env.UPLOAD_DIR;
-    uploadDir = await mkdtemp(path.join(os.tmpdir(), 'backspace-headers-'));
+    uploadDir = await mkdtemp(path.join(os.tmpdir(), 'peervox-headers-'));
     await mkdir(uploadDir, { recursive: true });
     await writeFile(path.join(uploadDir, SERVED_FIXTURE), PNG_SIGNATURE);
     process.env.UPLOAD_DIR = uploadDir;

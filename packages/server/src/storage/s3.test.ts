@@ -155,8 +155,8 @@ const s3 = createServer((req, res) => {
 });
 
 const app = Fastify();
-const directory = mkdtempSync(path.join(tmpdir(), 'backspace-s3-'));
-const queueRoot = mkdtempSync(path.join(tmpdir(), 'backspace-s3-queue-'));
+const directory = mkdtempSync(path.join(tmpdir(), 'peervox-s3-'));
+const queueRoot = mkdtempSync(path.join(tmpdir(), 'peervox-s3-queue-'));
 const auth = { authorization: 'Bearer ' + signJwt({ userId: 'alice', username: 'alice' }) };
 const original = { ...config };
 let png: Buffer;

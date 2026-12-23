@@ -97,7 +97,7 @@ function user(id: string, username: string, displayName: string | null): User {
 }
 
 const MEMBERS: MemberWithUser[] = [
-  { spaceId: SPACE_ID, userId: 'u-owner', nickname: null, joinedAt: 1, user: user('u-owner', 'jannis', 'Jannis'), roles: [] },
+  { spaceId: SPACE_ID, userId: 'u-owner', nickname: null, joinedAt: 1, user: user('u-owner', 'jasper', 'Jasper'), roles: [] },
   { spaceId: SPACE_ID, userId: 'u-mira', nickname: null, joinedAt: 1, user: user('u-mira', 'mira', 'Mira'), roles: [ROLES[1]!] },
   { spaceId: SPACE_ID, userId: 'u-theo', nickname: null, joinedAt: 1, user: user('u-theo', 'theo.from.orbit', 'Theodora Blackwood-Winterbourne'), roles: [] },
   { spaceId: SPACE_ID, userId: 'u-kai', nickname: null, joinedAt: 1, user: user('u-kai', 'kai', null), roles: [] },

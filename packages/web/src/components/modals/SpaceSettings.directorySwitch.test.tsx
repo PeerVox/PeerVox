@@ -113,8 +113,8 @@ function remoteInstance(origin: string, getStreaming: () => Promise<InstanceStre
     origin,
     label: new URL(origin).host,
     token: 'tok',
-    user: { id: 'remote-user', username: 'jannis@home.test', displayName: 'Jannis' } as ConnectedInstance['user'],
-    username: 'jannis@home.test',
+    user: { id: 'remote-user', username: 'jasper@home.test', displayName: 'Jasper' } as ConnectedInstance['user'],
+    username: 'jasper@home.test',
     status: 'connected',
     api: { settings: { getStreaming } } as unknown as PeerVoxApiClient,
   };
@@ -126,8 +126,8 @@ function connectRemote(origin: string, answer: Promise<InstanceStreamingLimits>)
     origin,
     label: new URL(origin).host,
     token: 'tok',
-    user: { id: 'remote-user', username: 'jannis@home.test', displayName: 'Jannis' } as ConnectedInstance['user'],
-    username: 'jannis@home.test',
+    user: { id: 'remote-user', username: 'jasper@home.test', displayName: 'Jasper' } as ConnectedInstance['user'],
+    username: 'jasper@home.test',
     status: 'connected',
     api: { settings: { getStreaming } } as unknown as PeerVoxApiClient,
   };

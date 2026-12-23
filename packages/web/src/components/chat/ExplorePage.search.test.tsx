@@ -350,7 +350,7 @@ describe('ExplorePage connection chips', () => {
     useInstanceStore.setState({
       registry: new Map([[
         'https://orbit.example',
-        { origin: 'https://orbit.example', label: 'Orbit', username: 'jannis@home.example', remoteUserId: 'r1', status: 'connected', addedAt: 1, lastConnectedAt: 1, disconnectedAt: null, errorMessage: null },
+        { origin: 'https://orbit.example', label: 'Orbit', username: 'jasper@home.example', remoteUserId: 'r1', status: 'connected', addedAt: 1, lastConnectedAt: 1, disconnectedAt: null, errorMessage: null },
       ]]),
     });
     renderPage();
@@ -367,8 +367,8 @@ describe('ExplorePage connection chips', () => {
     useInstanceStore.setState({
       reauthenticateInstance,
       registry: new Map([[
-        'https://zwiss.example',
-        { origin: 'https://zwiss.example', label: 'Zwiss', username: 'jannis@home.example', remoteUserId: 'r1', status: 'auth_expired', addedAt: 1, lastConnectedAt: 1, disconnectedAt: null, errorMessage: null },
+        'https://zebra.example',
+        { origin: 'https://zebra.example', label: 'Zebra', username: 'jasper@home.example', remoteUserId: 'r1', status: 'auth_expired', addedAt: 1, lastConnectedAt: 1, disconnectedAt: null, errorMessage: null },
       ]]),
     });
     useExploreStore.setState({ searchQuery: 'alp' });
@@ -381,13 +381,13 @@ describe('ExplorePage connection chips', () => {
     const subtitle = screen.getByText('Spaces on your instances');
     const row = screen.getByRole('list', { name: 'Connections that need attention' });
     expect(subtitle.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText('Zwiss')).toBeInTheDocument();
+    expect(screen.getByText('Zebra')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^Reconnect/ }));
     await user.type(screen.getByLabelText('Your home account password'), 'hunter2');
     await user.click(screen.getByRole('button', { name: 'Connect' }));
 
-    expect(reauthenticateInstance).toHaveBeenCalledWith('https://zwiss.example', 'hunter2');
+    expect(reauthenticateInstance).toHaveBeenCalledWith('https://zebra.example', 'hunter2');
     await waitFor(() => expect(fetchSpaces).toHaveBeenCalledTimes(2));
     expect(fetchSpaces).toHaveBeenLastCalledWith('alp');
     expect(fetchMyRequests).toHaveBeenCalledTimes(2);
@@ -396,10 +396,10 @@ describe('ExplorePage connection chips', () => {
 });
 
 describe('ExplorePage keeps an expired origin out of Outer Space through a failed reauth', () => {
-  const ZWISS = 'https://zwiss.example';
-  const zwissEntry: DirectoryEntry = {
+  const ZEBRA = 'https://zebra.example';
+  const zebraEntry: DirectoryEntry = {
     id: 'alpine',
-    name: 'Zwiss Alpine Club',
+    name: 'Zebra Alpine Club',
     description: null,
     icon: null,
     banner: null,
@@ -407,16 +407,16 @@ describe('ExplorePage keeps an expired origin out of Outer Space through a faile
     visibility: 'public',
     memberCount: 23,
     createdAt: 1,
-    origin: ZWISS,
-    instanceName: 'Zwiss',
+    origin: ZEBRA,
+    instanceName: 'Zebra',
     federatedRegistrationOpen: true,
   };
-  const farEntry: DirectoryEntry = { ...zwissEntry, id: 'far', name: 'Far Away', origin: 'https://far.example', instanceName: 'Far' };
+  const farEntry: DirectoryEntry = { ...zebraEntry, id: 'far', name: 'Far Away', origin: 'https://far.example', instanceName: 'Far' };
 
   beforeEach(() => {
     vi.clearAllMocks();
     useExploreStore.setState({ spaces: [], searchQuery: '', resultsQuery: '', error: null, unansweredOrigins: [] });
-    useDirectoryStore.setState({ entries: [zwissEntry, farEntry], status: 'ok' });
+    useDirectoryStore.setState({ entries: [zebraEntry, farEntry], status: 'ok' });
   });
 
   afterEach(() => {
@@ -429,23 +429,23 @@ describe('ExplorePage keeps an expired origin out of Outer Space through a faile
       throw new HttpError(401, 'invalid_credentials', { error: 'x', code: 'invalid_credentials', statusCode: 401 }, 'invalid_credentials');
     });
     const placeholder: ConnectedInstance = {
-      origin: ZWISS,
-      label: 'Zwiss',
+      origin: ZEBRA,
+      label: 'Zebra',
       token: '',
-      username: 'jannis@home.example',
+      username: 'jasper@home.example',
       status: 'error',
       user: { id: 'u1' } as ConnectedInstance['user'],
       api: {} as ConnectedInstance['api'],
     };
-    useAuthStore.setState({ user: { id: 'u1', username: 'jannis', displayName: 'Jannis' } as ConnectedInstance['user'] });
+    useAuthStore.setState({ user: { id: 'u1', username: 'jasper', displayName: 'Jasper' } as ConnectedInstance['user'] });
     useInstanceStore.setState({
       // The store's own reauthenticateInstance (an earlier case replaced it), over the refusing connectToRemote.
       reauthenticateInstance: useInstanceStore.getInitialState().reauthenticateInstance,
       connectToRemote,
       instances: [placeholder],
       registry: new Map([[
-        ZWISS,
-        { origin: ZWISS, label: 'Zwiss', username: 'jannis@home.example', remoteUserId: 'r1', status: 'auth_expired', addedAt: 1, lastConnectedAt: 1, disconnectedAt: null, errorMessage: null },
+        ZEBRA,
+        { origin: ZEBRA, label: 'Zebra', username: 'jasper@home.example', remoteUserId: 'r1', status: 'auth_expired', addedAt: 1, lastConnectedAt: 1, disconnectedAt: null, errorMessage: null },
       ]]),
     });
     const user = userEvent.setup();
@@ -453,7 +453,7 @@ describe('ExplorePage keeps an expired origin out of Outer Space through a faile
     await waitFor(() => expect(screen.getByText('Outer Space')).toBeInTheDocument());
 
     // Deduped: only the unknown origin's card is in Outer Space.
-    expect(screen.queryByText('Zwiss Alpine Club')).not.toBeInTheDocument();
+    expect(screen.queryByText('Zebra Alpine Club')).not.toBeInTheDocument();
     expect(screen.getByText('Far Away')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Reconnect/ }));
@@ -461,13 +461,13 @@ describe('ExplorePage keeps an expired origin out of Outer Space through a faile
     await user.click(screen.getByRole('button', { name: 'Connect' }));
 
     expect(await screen.findByText('Wrong username or password.')).toBeInTheDocument();
-    expect(connectToRemote).toHaveBeenCalledWith(ZWISS, 'wrong', 'Jannis');
+    expect(connectToRemote).toHaveBeenCalledWith(ZEBRA, 'wrong', 'Jasper');
     // The origin never left the instance list (the round-1 store fix). Since
     // round 2 the cards are held back by the registry's auth_expired rather
     // than by this entry, so the list assertion pins the store contract, not
     // what keeps Outer Space right.
-    expect(useInstanceStore.getState().instances.map((i) => [i.origin, i.status])).toEqual([[ZWISS, 'error']]);
-    expect(screen.queryByText('Zwiss Alpine Club')).not.toBeInTheDocument();
+    expect(useInstanceStore.getState().instances.map((i) => [i.origin, i.status])).toEqual([[ZEBRA, 'error']]);
+    expect(screen.queryByText('Zebra Alpine Club')).not.toBeInTheDocument();
     expect(screen.getByText('session expired')).toBeInTheDocument();
   });
 });
@@ -497,13 +497,13 @@ describe('ExplorePage follows a connection change while it is open', () => {
   function live(status: ConnectedInstance['status']): ConnectedInstance {
     return {
       origin: ORBIT, label: 'Orbit', token: 'tok', user: { id: 'u1' } as ConnectedInstance['user'],
-      username: 'jannis@home.example', status, api: {} as ConnectedInstance['api'],
+      username: 'jasper@home.example', status, api: {} as ConnectedInstance['api'],
     };
   }
 
   function registry(status: 'connected' | 'disconnected') {
     return new Map([[ORBIT, {
-      origin: ORBIT, label: 'Orbit', username: 'jannis@home.example', remoteUserId: 'r1',
+      origin: ORBIT, label: 'Orbit', username: 'jasper@home.example', remoteUserId: 'r1',
       status, addedAt: 1, lastConnectedAt: 1, disconnectedAt: null, errorMessage: null,
     }]]);
   }

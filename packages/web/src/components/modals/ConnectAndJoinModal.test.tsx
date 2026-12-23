@@ -62,8 +62,8 @@ function entry(overrides: Partial<DirectoryEntry> = {}): DirectoryEntry {
 
 const homeUser: User = {
   id: 'u1',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,
@@ -84,7 +84,7 @@ function connectedInstance(origin: string, status: ConnectedInstance['status']):
     label: 'Retro',
     token: 't',
     user: homeUser,
-    username: 'jannis',
+    username: 'jasper',
     status,
     api: {} as ConnectedInstance['api'],
   };
@@ -277,7 +277,7 @@ describe('ConnectAndJoinModal submit', () => {
     const user = userEvent.setup();
     probeOk();
     const e = entry({ visibility: 'request' });
-    connectAndJoin.mockResolvedValue({ kind: 'needs-remote-password', remoteUsername: 'jannis-old', reason: 'credential-refused' });
+    connectAndJoin.mockResolvedValue({ kind: 'needs-remote-password', remoteUsername: 'jasper-old', reason: 'credential-refused' });
     loginAndJoin.mockResolvedValue({ kind: 'requested' });
     open(e);
     renderModal();
@@ -288,13 +288,13 @@ describe('ConnectAndJoinModal submit', () => {
 
     // The fallback form, with the remote username prefilled.
     expect(await screen.findByText(/An account already exists on [^ ]+ and it does not accept/)).toBeInTheDocument();
-    expect(screen.getByDisplayValue('jannis-old')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('jasper-old')).toBeInTheDocument();
     expect(screen.queryByText(/This space lives on/)).not.toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText('Password on the remote instance'), 'other-pw');
     await user.click(screen.getByRole('button', { name: 'Login & Connect' }));
 
-    await waitFor(() => expect(loginAndJoin).toHaveBeenCalledWith(e, 'jannis-old', 'other-pw', 'hello'));
+    await waitFor(() => expect(loginAndJoin).toHaveBeenCalledWith(e, 'jasper-old', 'other-pw', 'hello'));
     await waitFor(() => expect(useUIStore.getState().activeModal).toBeNull());
   });
 

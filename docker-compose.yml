@@ -16,15 +16,16 @@ services:
     # and `build:` are declared: if the image isn't present locally and can't be
     # pulled, `docker compose up --build` (install.sh's fallback)
     # builds from source instead and tags the result under this same ref.
-    # Override the tag with BACKSPACE_IMAGE_TAG in .env (defaults to `latest`).
-    image: ${BACKSPACE_IMAGE:-ghcr.io/peervox/peervox}:${BACKSPACE_IMAGE_TAG:-latest}
+    # Override the tag with PEERVOX_IMAGE_TAG in .env (defaults to `latest`).
+    # The BACKSPACE_* names used up to 1.15.0-rc.1 are still read as a fallback.
+    image: ${PEERVOX_IMAGE:-${BACKSPACE_IMAGE:-ghcr.io/peervox/peervox}}:${PEERVOX_IMAGE_TAG:-${BACKSPACE_IMAGE_TAG:-latest}}
     build:
       context: .
       args:
         # AGPL-3.0 § 13: bake the running build's git commit into the image so
         # /api/instance/info advertises the exact version. install.sh exports
-        # BACKSPACE_COMMIT before `docker compose build`; empty when unset.
-        BACKSPACE_COMMIT: ${BACKSPACE_COMMIT:-}
+        # PEERVOX_COMMIT before `docker compose build`; empty when unset.
+        PEERVOX_COMMIT: ${PEERVOX_COMMIT:-${BACKSPACE_COMMIT:-}}
     container_name: backspace
     restart: unless-stopped
     volumes:

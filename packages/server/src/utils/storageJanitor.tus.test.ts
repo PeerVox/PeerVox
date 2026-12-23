@@ -25,7 +25,7 @@ vi.mock('../config.js', async () => {
 });
 
 beforeEach(() => {
-  tmpDir = path.join(os.tmpdir(), `backspace-tus-jan-${crypto.randomBytes(8).toString('hex')}`);
+  tmpDir = path.join(os.tmpdir(), `peervox-tus-jan-${crypto.randomBytes(8).toString('hex')}`);
   stragglerSweepMs = 48 * 60 * 60 * 1000;
 });
 

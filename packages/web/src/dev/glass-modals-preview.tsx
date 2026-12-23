@@ -50,7 +50,7 @@ function user(id: string, displayName: string): User {
   };
 }
 const EVERYONE: Role = { id: SPACE_ID, spaceId: SPACE_ID, name: '@everyone', color: '#b9bbbe', position: 0, permissions: '0', createdAt: 1 };
-const MEMBERS: MemberWithUser[] = ['owner:Jannis', 'mira:Mira', 'kai:Kai', 'lena:Lena', 'tobi:Tobi', 'ada:Ada'].map((entry) => {
+const MEMBERS: MemberWithUser[] = ['owner:Jasper', 'mira:Mira', 'kai:Kai', 'lena:Lena', 'tobi:Tobi', 'ada:Ada'].map((entry) => {
   const [id, name] = entry.split(':') as [string, string];
   return { spaceId: SPACE_ID, userId: id, nickname: null, joinedAt: 1, user: user(id, name), roles: [] };
 });
@@ -142,7 +142,7 @@ async function start(): Promise<void> {
   initializeInterfaceScale();
   await initI18n();
   stubFetch();
-  useAuthStore.setState({ user: user('owner', 'Jannis') });
+  useAuthStore.setState({ user: user('owner', 'Jasper') });
   useSpaceStore.setState({
     spaces: [SPACE],
     currentSpaceId: SPACE_ID,

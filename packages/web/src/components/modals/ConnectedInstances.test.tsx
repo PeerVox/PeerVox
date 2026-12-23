@@ -31,8 +31,8 @@ import { useFederationStore } from '../../stores/federationStore';
 
 const homeUser: User = {
   id: 'u1',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,
@@ -104,14 +104,14 @@ describe('AddInstanceFlow', () => {
     await user.type(screen.getByPlaceholderText('The one you sign in with'), 'hunter2');
     await user.click(screen.getByRole('button', { name: 'Connect' }));
 
-    await waitFor(() => expect(connectToInstance).toHaveBeenCalledWith('https://retro.example', 'hunter2', 'Jannis'));
+    await waitFor(() => expect(connectToInstance).toHaveBeenCalledWith('https://retro.example', 'hunter2', 'Jasper'));
     // onDone: the flow closes and the add button is back.
     expect(await screen.findByRole('button', { name: '+ Add Instance' })).toBeInTheDocument();
   });
 
   it('falls back to the remote login form when the home credential is refused', async () => {
     const user = userEvent.setup();
-    connectToInstance.mockResolvedValue({ kind: 'needs-remote-password', remoteUsername: 'jannis-old', reason: 'credential-refused' });
+    connectToInstance.mockResolvedValue({ kind: 'needs-remote-password', remoteUsername: 'jasper-old', reason: 'credential-refused' });
     loginToRemote.mockResolvedValue(undefined);
     await openPasswordStep(user);
 
@@ -119,12 +119,12 @@ describe('AddInstanceFlow', () => {
     await user.click(screen.getByRole('button', { name: 'Connect' }));
 
     expect(await screen.findByText(/An account already exists on retro\.example/)).toBeInTheDocument();
-    expect(screen.getByDisplayValue('jannis-old')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('jasper-old')).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText('Password on the remote instance'), 'other-pw');
     await user.click(screen.getByRole('button', { name: 'Login & Connect' }));
 
-    await waitFor(() => expect(loginToRemote).toHaveBeenCalledWith('https://retro.example', 'jannis-old', 'other-pw'));
+    await waitFor(() => expect(loginToRemote).toHaveBeenCalledWith('https://retro.example', 'jasper-old', 'other-pw'));
     expect(await screen.findByRole('button', { name: '+ Add Instance' })).toBeInTheDocument();
   });
 
@@ -134,7 +134,7 @@ describe('AddInstanceFlow', () => {
   it('on a closed instance, offers the login without claiming an account exists', async () => {
     const user = userEvent.setup();
     probeInstance.mockResolvedValue({ ...RETRO_PROBE, federatedRegistrationOpen: false });
-    connectToInstance.mockResolvedValue({ kind: 'needs-remote-password', remoteUsername: 'jannis@home.example', reason: 'registration-closed' });
+    connectToInstance.mockResolvedValue({ kind: 'needs-remote-password', remoteUsername: 'jasper@home.example', reason: 'registration-closed' });
     await openPasswordStep(user);
     expect(screen.getByText(/has disabled new federated registrations/)).toBeInTheDocument();
 
@@ -175,11 +175,11 @@ describe('RegistryRow re-authentication', () => {
     useInstanceStore.setState({
       reauthenticateInstance,
       registry: new Map([[
-        'https://zwiss.example',
+        'https://zebra.example',
         {
-          origin: 'https://zwiss.example',
-          label: 'Zwiss',
-          username: 'jannis@home.example',
+          origin: 'https://zebra.example',
+          label: 'Zebra',
+          username: 'jasper@home.example',
           remoteUserId: 'r1',
           status: 'auth_expired',
           addedAt: 1,
@@ -195,14 +195,14 @@ describe('RegistryRow re-authentication', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByText('Zwiss'));
+    await user.click(screen.getByText('Zebra'));
     await user.click(screen.getByRole('button', { name: 'Re-authenticate' }));
     const password = screen.getByLabelText('Your home account password');
     expect(password).toHaveFocus();
     await user.type(password, 'hunter2');
     await user.click(screen.getByRole('button', { name: 'Connect' }));
 
-    await waitFor(() => expect(reauthenticateInstance).toHaveBeenCalledWith('https://zwiss.example', 'hunter2'));
+    await waitFor(() => expect(reauthenticateInstance).toHaveBeenCalledWith('https://zebra.example', 'hunter2'));
     // The form closes on success; the row now reads connected.
     await waitFor(() => expect(screen.queryByLabelText('Your home account password')).not.toBeInTheDocument());
     expect(screen.queryByText('Auth expired')).not.toBeInTheDocument();
@@ -211,7 +211,7 @@ describe('RegistryRow re-authentication', () => {
   it('a different password on the instance moves the row to the per-instance login and restores from it', async () => {
     const user = userEvent.setup();
     const reauthenticateInstance = vi.fn(async () => {
-      throw new RemoteLoginRequiredError('jannis@home.example', 'credential-refused');
+      throw new RemoteLoginRequiredError('jasper@home.example', 'credential-refused');
     });
     const loginToRemote = vi.fn(async (origin: string) => {
       const registry = new Map(useInstanceStore.getState().registry);
@@ -223,11 +223,11 @@ describe('RegistryRow re-authentication', () => {
       reauthenticateInstance,
       loginToRemote,
       registry: new Map([[
-        'https://zwiss.example',
+        'https://zebra.example',
         {
-          origin: 'https://zwiss.example',
-          label: 'Zwiss',
-          username: 'jannis@home.example',
+          origin: 'https://zebra.example',
+          label: 'Zebra',
+          username: 'jasper@home.example',
           remoteUserId: 'r1',
           status: 'auth_expired',
           addedAt: 1,
@@ -243,7 +243,7 @@ describe('RegistryRow re-authentication', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByText('Zwiss'));
+    await user.click(screen.getByText('Zebra'));
     await user.click(screen.getByRole('button', { name: 'Re-authenticate' }));
     await user.type(screen.getByLabelText('Your home account password'), 'hunter2');
     await user.click(screen.getByRole('button', { name: 'Connect' }));
@@ -255,7 +255,7 @@ describe('RegistryRow re-authentication', () => {
     await user.type(screen.getByPlaceholderText('Password on the remote instance'), 'local-pw');
     await user.click(screen.getByRole('button', { name: 'Login & Connect' }));
 
-    await waitFor(() => expect(loginToRemote).toHaveBeenCalledWith('https://zwiss.example', 'jannis@home.example', 'local-pw'));
+    await waitFor(() => expect(loginToRemote).toHaveBeenCalledWith('https://zebra.example', 'jasper@home.example', 'local-pw'));
     await waitFor(() => expect(screen.queryByPlaceholderText('Password on the remote instance')).not.toBeInTheDocument());
     expect(screen.queryByText('Auth expired')).not.toBeInTheDocument();
   });
@@ -273,11 +273,11 @@ describe('RegistryRow re-authentication', () => {
     useInstanceStore.setState({
       reauthenticateInstance,
       registry: new Map([[
-        'https://zwiss.example',
+        'https://zebra.example',
         {
-          origin: 'https://zwiss.example',
-          label: 'Zwiss',
-          username: 'jannis@home.example',
+          origin: 'https://zebra.example',
+          label: 'Zebra',
+          username: 'jasper@home.example',
           remoteUserId: 'r1',
           status: 'auth_expired',
           addedAt: 1,
@@ -295,7 +295,7 @@ describe('RegistryRow re-authentication', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByText('Zwiss'));
+    await user.click(screen.getByText('Zebra'));
     await user.click(screen.getByRole('button', { name: 'Re-authenticate' }));
     const password = screen.getByLabelText('Your home account password');
 
@@ -326,11 +326,11 @@ describe('RegistryRow reason', () => {
   function seedEntry(errorMessage: string | null, status: 'auth_expired' | 'unreachable' = 'auth_expired') {
     useInstanceStore.setState({
       registry: new Map([[
-        'https://zwiss.example',
+        'https://zebra.example',
         {
-          origin: 'https://zwiss.example',
-          label: 'Zwiss',
-          username: 'jannis@home.example',
+          origin: 'https://zebra.example',
+          label: 'Zebra',
+          username: 'jasper@home.example',
           remoteUserId: 'r1',
           status,
           addedAt: 1,
@@ -351,7 +351,7 @@ describe('RegistryRow reason', () => {
     const user = userEvent.setup();
     seedEntry('session_expired');
 
-    await user.click(screen.getByText('Zwiss'));
+    await user.click(screen.getByText('Zebra'));
 
     expect(screen.getByText('The saved session expired. Re-authenticate to reconnect.')).toBeInTheDocument();
     expect(screen.queryByText('session_expired')).not.toBeInTheDocument();
@@ -361,7 +361,7 @@ describe('RegistryRow reason', () => {
     const user = userEvent.setup();
     seedEntry('unreachable', 'unreachable');
 
-    await user.click(screen.getByText('Zwiss'));
+    await user.click(screen.getByText('Zebra'));
 
     expect(screen.getByText('This instance could not be reached.')).toBeInTheDocument();
   });
@@ -373,7 +373,7 @@ describe('RegistryRow reason', () => {
     const user = userEvent.setup();
     seedEntry('Token expired');
 
-    await user.click(screen.getByText('Zwiss'));
+    await user.click(screen.getByText('Zebra'));
 
     expect(screen.getByText('Token expired')).toBeInTheDocument();
   });

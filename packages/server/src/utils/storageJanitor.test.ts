@@ -103,7 +103,7 @@ function insertAttachment(opts: {
 }
 
 beforeEach(() => {
-  tmpUploadDir = path.join(os.tmpdir(), `backspace-janitor-${crypto.randomBytes(8).toString('hex')}`);
+  tmpUploadDir = path.join(os.tmpdir(), `peervox-janitor-${crypto.randomBytes(8).toString('hex')}`);
   fs.mkdirSync(tmpUploadDir, { recursive: true });
 
   testRawDb = new Database(':memory:');

@@ -26,7 +26,7 @@ function addAsset(id: string, createdAt = OLD): void {
 }
 
 beforeEach(async () => {
-  settings.uploadDir = await mkdtemp(path.join(tmpdir(), 'backspace-sticker-janitor-'));
+  settings.uploadDir = await mkdtemp(path.join(tmpdir(), 'peervox-sticker-janitor-'));
   fs.mkdirSync(stickerAssetDir(), { recursive: true });
   sqlite = new Database(':memory:');
   db = drizzle(sqlite, { schema });

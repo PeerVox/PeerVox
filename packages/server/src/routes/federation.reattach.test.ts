@@ -160,7 +160,7 @@ describe('POST /api/users/@me/reattach — success', () => {
     verifyMock.mockResolvedValue({ valid: true, homeUserId: 'new-home-1', username: 'youruser' });
     profileMock.mockResolvedValue({
       username: 'youruser',
-      profile: { displayName: 'Jannis', avatar: null, avatarColor: 'lavender', banner: null, bio: null },
+      profile: { displayName: 'Jasper', avatar: null, avatarColor: 'lavender', banner: null, bio: null },
     });
   });
 
@@ -176,7 +176,7 @@ describe('POST /api/users/@me/reattach — success', () => {
     expect(row.detachedHomeInstance).toBeNull();
     expect(row.detachedHomeUserId).toBeNull();
     expect(row.federationHomeOrphaned).toBe(0);
-    expect(row.displayName).toBe('Jannis');
+    expect(row.displayName).toBe('Jasper');
     expect(row.avatarColor).toBe('lavender');
     expect(row.profileUpdatedAt).toBeNull(); // next profile_update always applies
     expect(row.username).toBe('youruser@orbit.test'); // same base → no rename

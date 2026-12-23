@@ -43,7 +43,7 @@ import { HttpError } from '../api/client';
 const GENERAL = 'chan-general';
 const RANDOM = 'chan-random';
 
-const me = { id: 'u-1', username: 'jannis', displayName: 'Jannis', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
+const me = { id: 'u-1', username: 'jasper', displayName: 'Jasper', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
 const mira = { id: 'u-2', username: 'mira', displayName: 'Mira', avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
 
 function message(id: string, channelId: string, user: User = mira): MessageWithUser {

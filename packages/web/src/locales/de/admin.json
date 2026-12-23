@@ -377,7 +377,7 @@
     "upToDate": "Du bist auf der neuesten Version.",
     "disabled": {
       "title": "Update-Prüfungen sind ausgeschaltet",
-      "description": "Diese Instanz kontaktiert GitHub nicht. Setze <code>BACKSPACE_UPDATE_CHECK=true</code> in deiner <code>.env</code>, um die Abfrage zu erlauben, oder sieh selbst auf der Release-Seite nach."
+      "description": "Diese Instanz kontaktiert GitHub nicht. Setze <code>PEERVOX_UPDATE_CHECK=true</code> in deiner <code>.env</code>, um die Abfrage zu erlauben, oder sieh selbst auf der Release-Seite nach."
     },
     "rateLimited": {
       "title": "GitHub hat die Abfrage gedrosselt",
