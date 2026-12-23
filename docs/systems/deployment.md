@@ -32,7 +32,17 @@ PeerVox ships as a single application container. In the default **All-in-One** d
 
 ### Prebuilt image (GHCR)
 
-`.github/workflows/release.yml` builds and pushes the application image to `ghcr.io/peervox/peervox` on every `v*` tag, once the whole of `ci.yml` has passed on that commit. A manual `workflow_dispatch` of the same workflow republishes the image alone, without the desktop installers.
+`.github/workflows/release.yml` builds and pushes the application image to `ghcr.io/peervox/peervox` on every `v*` tag, once the whole of `ci.yml` has passed on that commit. A manual `workflow_dispatch` of the same workflow republishes the image alone, without the desktop installers; it needs an admin, on `main`, `rc` or a version tag.
+
+**Branches and versions.** Everything moves by pull request, with merge commits only on `rc` and `main`:
+
+| Branch | Receives | Tags accepted |
+|---|---|---|
+| `dev` | features and fixes | none |
+| `rc` | `dev`, then only fixes for the version being tested | `vX.Y.Z-rc.N` |
+| `main` | `rc` | `vX.Y.Z` |
+
+The bump to `X.Y.Z-rc.1` goes to `dev` before it is merged into `rc`. Later candidates and the final `X.Y.Z` are bumped by a pull request into `rc`, so a stable version carries only what was tested; `rc` is then merged back into `dev`. `release.yml` stops before publishing anything when a tag is on the wrong branch. The GitHub rulesets behind this are listed in [security-scanning.md](security-scanning.md#github-settings).
 
 - **Multi-arch.** The `image` job builds each architecture on a runner of that architecture (no emulation), scans it, and pushes it by digest, without a tag. `image-publish` then puts both under the public tags with `docker buildx imagetools create`, only if both passed. So a Raspberry Pi pulls a prebuilt image instead of building it (the Vite build OOMs small ARM boxes).
 - **Tags.** `docker/metadata-action` derives `{version}`, `{major}.{minor}`, `latest` (on plain `vX.Y.Z` tags, never on a prerelease), and `sha-<short>`. A `workflow_dispatch` with an extra `tag` input publishes that tag too (e.g. `latest` without cutting a release).
