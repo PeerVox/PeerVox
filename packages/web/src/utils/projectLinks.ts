@@ -49,8 +49,8 @@ export const PROJECT_LINKS: ProjectLinks = {
   community: null,
 };
 
-/** Release tags are `v1.5.1`, or `v1.13.0-rc.1` for a numbered alpha, beta or release candidate. */
-const RELEASE_VERSION = /^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$/;
+/** Release tags are `v1.5.1`, `v1.13.0-rc.1` for a release candidate, or `v1.13.0-nightly.20261223.1` for a nightly. */
+const RELEASE_VERSION = /^\d+\.\d+\.\d+(-(rc\.\d+|nightly\.\d{8}\.\d+))?$/;
 
 /**
  * The release page for `version`, or the release list when the version has no
