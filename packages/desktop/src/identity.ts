@@ -13,6 +13,14 @@ export const APP_ID = 'app.peervox.PeerVox';
 
 export const REPOSITORY_URL = 'https://github.com/PeerVox/PeerVox';
 
+/**
+ * The instance a managed deployment pins through the environment, or null.
+ * `BACKSPACE_URL` is the name up to 1.15.0-rc.1, still read where it is set.
+ */
+export function instanceUrlFromEnv(env: NodeJS.ProcessEnv): string | null {
+  return env.PEERVOX_URL || env.BACKSPACE_URL || null;
+}
+
 /** Name of the Windows `Run` value that starts the app at login. */
 export const LOGIN_ITEM_NAME = APP_NAME;
 

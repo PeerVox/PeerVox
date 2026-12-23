@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { APP_ID, APP_NAME, DEEP_LINK_SCHEMES, REPOSITORY_URL, deepLinkFromArgs, normalizeDeepLink } from './identity';
+import { APP_ID, APP_NAME, DEEP_LINK_SCHEMES, REPOSITORY_URL, deepLinkFromArgs, instanceUrlFromEnv, normalizeDeepLink } from './identity';
 
 const root = path.resolve(__dirname, '..');
 const builder = fs.readFileSync(path.join(root, 'electron-builder.yml'), 'utf8');
@@ -33,6 +33,19 @@ describe('identity and installer configuration', () => {
 
   it('keep the Windows installer GUID of the Backspace releases, so they upgrade in place', () => {
     expect(builderValue('guid')).toBe('18bd991c-16dc-5c01-9e7c-2a4c1380dba6');
+  });
+});
+
+describe('instance URL from the environment', () => {
+  it('reads the new name, then the old one', () => {
+    expect(instanceUrlFromEnv({ PEERVOX_URL: 'https://new.example' })).toBe('https://new.example');
+    expect(instanceUrlFromEnv({ BACKSPACE_URL: 'https://old.example' })).toBe('https://old.example');
+    expect(instanceUrlFromEnv({ PEERVOX_URL: 'https://new.example', BACKSPACE_URL: 'https://old.example' })).toBe('https://new.example');
+  });
+
+  it('is null when unset or blank', () => {
+    expect(instanceUrlFromEnv({})).toBeNull();
+    expect(instanceUrlFromEnv({ PEERVOX_URL: '' })).toBeNull();
   });
 });
 

@@ -110,8 +110,8 @@ describe("a replicated session's chosen status before the true home reports", ()
   });
 
   it('keeps a native session on its own status, which the cache never touches', () => {
-    const jannis = user({ id: 'jannis', status: 'idle' });
-    useAuthStore.getState().initSession('new-token', jannis);
+    const jasper = user({ id: 'jasper', status: 'idle' });
+    useAuthStore.getState().initSession('new-token', jasper);
 
     expect(useAuthStore.getState().trueHomeStatus).toBeNull();
     expect(selectMyChosenStatus(useAuthStore.getState())).toBe('idle');

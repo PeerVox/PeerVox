@@ -4,6 +4,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { buildTrustProxy } from './utils/trustProxy.js';
 import { storageConfig } from './storage/config.js';
+import { renamedEnvKey } from './utils/renamedEnv.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -93,17 +94,18 @@ if (publicOrigin !== undefined) {
 // fork's source so the offer stays accurate. Defaults to the upstream repo for
 // unmodified deployments.
 const UPSTREAM_SOURCE_URL = 'https://github.com/PeerVox/PeerVox';
-const sourceCodeUrl = envOptional('BACKSPACE_SOURCE_URL') ?? UPSTREAM_SOURCE_URL;
+const sourceCodeUrlKey = renamedEnvKey('SOURCE_URL');
+const sourceCodeUrl = envOptional(sourceCodeUrlKey) ?? UPSTREAM_SOURCE_URL;
 if (!/^https?:\/\//i.test(sourceCodeUrl)) {
   throw new Error(
-    `BACKSPACE_SOURCE_URL must start with http:// or https:// — got: ${sourceCodeUrl}`
+    `${sourceCodeUrlKey} must start with http:// or https:// — got: ${sourceCodeUrl}`
   );
 }
 
 // Short git SHA/tag of the running build, injected at Docker build time via the
-// BACKSPACE_COMMIT build arg (see Dockerfile / install.sh). Null in local dev
+// PEERVOX_COMMIT build arg (see Dockerfile / install.sh). Null in local dev
 // (no build step) — the § 13 offer still works via version + sourceCodeUrl.
-const commit = envOptional('BACKSPACE_COMMIT') ?? null;
+const commit = envOptional(renamedEnvKey('COMMIT')) ?? null;
 
 // Allow up to four explicitly approved hops, starting at the socket peer.
 const MAX_TRUSTED_PROXY_HOPS = 4;
@@ -235,13 +237,13 @@ export const config = {
      * switch exists for airgapped deployments and for operators who want the
      * guarantee rather than the behaviour.
      */
-    checkEnabled: envBool('BACKSPACE_UPDATE_CHECK', true),
+    checkEnabled: envBool(renamedEnvKey('UPDATE_CHECK'), true),
     /**
      * prebuilt | source | undefined. install.sh records this after its
      * pull-or-build decision resolves. Undefined on installs that predate it,
      * which the panel reports as unknown rather than guessing.
      */
-    installChannel: envOptional('BACKSPACE_INSTALL_CHANNEL'),
+    installChannel: envOptional(renamedEnvKey('INSTALL_CHANNEL')),
   },
   directory: {
     /**

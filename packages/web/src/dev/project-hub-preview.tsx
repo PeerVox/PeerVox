@@ -149,8 +149,8 @@ const INSTANCE_INFO: InstanceInfoResponse = {
 /** The signed-in user; the seen version is stored under this id. */
 const HOME_USER: User = {
   id: 'workbench-user',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,

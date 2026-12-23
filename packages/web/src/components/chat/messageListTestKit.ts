@@ -15,7 +15,7 @@ export function user(id: string, username: string): User {
   return { id, username, displayName: null, avatar: null, createdAt: 1 } as unknown as User;
 }
 
-export const me = user('me', 'jannis');
+export const me = user('me', 'jasper');
 export const mira = user('u-mira', 'mira');
 
 export function msg(id: string, content: string, extra: Partial<MessageWithUser> = {}): MessageWithUser {

@@ -27,7 +27,7 @@ vi.mock('../config.js', () => ({
     maxUploadSize: 100 * 1024 * 1024,
     registrationOpen: true,
     federation: { allowPrivatePeers: false },
-    uploadDir: '/tmp/backspace-test-uploads',
+    uploadDir: '/tmp/peervox-test-uploads',
   },
 }));
 

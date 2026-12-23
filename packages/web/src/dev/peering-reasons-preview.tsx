@@ -56,7 +56,7 @@ function readScene(search: string): Scene {
 const NOW = Date.UTC(2026, 8, 27, 12, 0);
 const ORBIT = 'https://orbit.example';
 const VAULT = 'https://vault.example';
-const LONG_HOST = 'https://backspace.community-instance-with-a-long-name.example.org';
+const LONG_HOST = 'https://chat.community-instance-with-a-long-name.example.org';
 
 const APPROVAL_REQUESTS: ApprovalRequest[] = [
   {
@@ -179,8 +179,8 @@ const ADMIN_SETTINGS: InstanceAdminSettings = {
 
 const HOME_USER: User = {
   id: 'workbench-user',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,

@@ -53,7 +53,7 @@ vi.mock('../stores/spaceStore', () => ({
   useSpaceStore: { getState: () => mocks.space },
 }));
 
-const me = { id: 'n-1', username: 'jannis', displayName: 'Jannis', homeInstance: null, homeUserId: null } as unknown as User;
+const me = { id: 'n-1', username: 'jasper', displayName: 'Jasper', homeInstance: null, homeUserId: null } as unknown as User;
 
 async function listedLocalRow(identity: string): Promise<User | null | undefined> {
   const { result } = renderHook(() => useLiveKit());
@@ -86,13 +86,13 @@ afterEach(() => {
 describe('the local participant row', () => {
   it("is the user's row on the instance hosting the call", async () => {
     mocks.origin = ORBIT;
-    const row = await listedLocalRow('o-7:jannis');
+    const row = await listedLocalRow('o-7:jasper');
     expect(row?.id).toBe('o-7');
     expect(isMe(row!, ORBIT)).toBe(true);
   });
 
   it("is the session row on the page's own instance", async () => {
     mocks.origin = '';
-    expect(await listedLocalRow('n-1:jannis')).toBe(me);
+    expect(await listedLocalRow('n-1:jasper')).toBe(me);
   });
 });

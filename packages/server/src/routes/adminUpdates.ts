@@ -24,7 +24,7 @@ export async function adminUpdateRoutes(app: FastifyInstance): Promise<void> {
   // whether anything newer exists.
   //
   // `?refresh=true` bypasses the six-hour cache for an explicit "Check again"
-  // click. It cannot bypass the BACKSPACE_UPDATE_CHECK kill switch.
+  // click. It cannot bypass the PEERVOX_UPDATE_CHECK kill switch.
   app.get<{ Querystring: { refresh?: string } }>(
     '/api/admin/instance/update-status',
     { preHandler: [authenticate, requireAdmin] },

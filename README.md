@@ -499,7 +499,7 @@ git pull                              # refresh compose files / install.sh / doc
 # Prebuilt-image installs (the default):
 docker compose pull backspace && docker compose up -d backspace
 
-# From-source installs (a fork, or BACKSPACE_BUILD=true):
+# From-source installs (a fork, or PEERVOX_BUILD=true):
 docker compose up -d --build backspace
 ```
 
@@ -586,10 +586,13 @@ The most important:
 | `S3_UPLOAD_QUEUE_BYTES` | no | `0` | Shared local disk budget for background S3 uploads. Set to `2147483648` for 2 GiB. Queued attachments rely on the server disk until S3 confirms receipt. Sending a message waits for confirmation. |
 | `S3_PART_SIZE_MIB` | no | `32` | S3 part size in MiB for files of at least 64 MiB. Accepts 5–128. |
 | `S3_UPLOAD_CONCURRENCY` | no | `4` | Parallel S3 part requests per file, from 1 to 8. |
-| `BACKSPACE_IMAGE` / `BACKSPACE_IMAGE_TAG` | no | `ghcr.io/peervox/peervox` / `latest` | Prebuilt image to pull; pin a tag or point at your fork's registry |
+| `PEERVOX_IMAGE` / `PEERVOX_IMAGE_TAG` | no | `ghcr.io/peervox/peervox` / `latest` | Prebuilt image to pull; pin a tag or point at your fork's registry |
 | `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | no | none | Enable voice/video |
 | `COMPOSE_PROFILES`   | no       | none        | Set to `voice` to start the bundled LiveKit service |
 | `FEDERATION_ALLOW_PRIVATE_PEERS` | no | `false` | Set `true` only on a LAN-only deployment, so instances on private addresses can still peer when a user adds a handle. Admin-driven peering with a private peer works either way. |
+
+Variables named `PEERVOX_*` were `BACKSPACE_*` up to 1.15.0-rc.1. The old names still work;
+rename them in `.env` once you have updated.
 
 ## Voice & Video
 
@@ -779,7 +782,7 @@ In plain terms:
 - Yes: redistribute it and your changes under the same AGPL-3.0 license.
 - Note: if you run a **modified** version as a network service, you must offer your
   users its complete corresponding source (AGPL § 13). PeerVox makes this easy:
-  set `BACKSPACE_SOURCE_URL` to your fork so the in-app "Source code" link points
+  set `PEERVOX_SOURCE_URL` to your fork so the in-app "Source code" link points
   at what you actually run.
 - Note: preserve the copyright and license notices.
 

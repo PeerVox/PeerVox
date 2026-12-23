@@ -160,7 +160,7 @@ describe('UpdatesPanel, the lookup could not be made', () => {
     );
     render(<UpdatesPanel />);
     expect(await screen.findByText('Update checks are turned off')).toBeInTheDocument();
-    expect(screen.getByText('BACKSPACE_UPDATE_CHECK=true')).toBeInTheDocument();
+    expect(screen.getByText('PEERVOX_UPDATE_CHECK=true')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Check again' })).toBeDisabled();
     expect(screen.getByText('No lookups are made')).toBeInTheDocument();
   });

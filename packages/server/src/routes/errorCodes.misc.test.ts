@@ -89,7 +89,7 @@ let app: FastifyInstance;
 
 beforeEach(async () => {
   state.dbRow = undefined;
-  state.uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'backspace-uploads-'));
+  state.uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'peervox-uploads-'));
   state.livekit = { apiKey: '', apiSecret: '', url: '' };
   permissionMocks.getChannelSpaceId.mockReset();
   permissionMocks.hasPermission.mockReset();

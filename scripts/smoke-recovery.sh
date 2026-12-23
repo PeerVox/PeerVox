@@ -22,7 +22,7 @@
 #
 # Strategy notes:
 # - Scenarios 4 and 13 use a local Python http.server serving a tiny static page,
-#   pointed at via BACKSPACE_URL. This bypasses the need to build a stalled web
+#   pointed at via PEERVOX_URL. This bypasses the need to build a stalled web
 #   bundle: scenario 4 omits the rendererReady call; scenario 13 includes it.
 # - Scenario 2 writes a bad URL to instance-url.json and lets the normal load
 #   path fail (did-fail-load → load-failed recovery).
@@ -37,7 +37,7 @@ APP_BINARY="$REPO_ROOT/packages/desktop/dist-electron/mac-arm64/PeerVox.app/Cont
 USER_DATA_DIR="$HOME/Library/Application Support/PeerVox"
 INSTANCE_URL_FILE="$USER_DATA_DIR/instance-url.json"
 INSTANCE_URL_BACKUP="$INSTANCE_URL_FILE.smoketest-backup"
-TMP_DIR="$(mktemp -d -t backspace-smoke.XXXXXX)"
+TMP_DIR="$(mktemp -d -t peervox-smoke.XXXXXX)"
 trap 'cleanup' EXIT INT TERM
 
 SKIP_BUILD=0
@@ -161,7 +161,7 @@ scenario_4_boot_stall() {
   log "Strategy: serve a tiny static HTML page locally that has no window.backspace"
   log "  integration → renderer loads but never pings → 20s → boot timer fires."
 
-  # The desktop loads remote URLs via mainWindow.loadURL. Setting BACKSPACE_URL
+  # The desktop loads remote URLs via mainWindow.loadURL. Setting PEERVOX_URL
   # at launch overrides the saved instance URL. We serve a minimal HTML page
   # that doesn't import the web bundle at all — guaranteed to never call
   # rendererReady(). No web/desktop rebuilds needed.
@@ -199,7 +199,7 @@ HTML
   fi
 
   local logfile="$TMP_DIR/scenario4.log"
-  BACKSPACE_URL="http://127.0.0.1:$port/" "$APP_BINARY" > "$logfile" 2>&1 &
+  PEERVOX_URL="http://127.0.0.1:$port/" "$APP_BINARY" > "$logfile" 2>&1 &
   local pid=$!
 
   log "  Waiting up to 25s for renderer-stalled timer to fire..."
@@ -279,7 +279,7 @@ HTML
   fi
 
   local logfile="$TMP_DIR/scenario13.log"
-  BACKSPACE_URL="http://127.0.0.1:$port/" "$APP_BINARY" > "$logfile" 2>&1 &
+  PEERVOX_URL="http://127.0.0.1:$port/" "$APP_BINARY" > "$logfile" 2>&1 &
   local pid=$!
 
   log "  Waiting 25s — boot timer must NOT fire (negative assertion)..."

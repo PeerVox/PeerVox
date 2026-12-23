@@ -72,7 +72,7 @@ const PEERS: FederationPeer[] = [
   peer('rj-remote', 'strict.example', 'rejected', 'denied_by_remote'),
   peer('rj-revoked', 'former.example', 'rejected', 'revoked_by_remote'),
   peer('rj-expired', 'quiet.example', 'rejected', 'expired_on_remote'),
-  peer('rj-stale', 'backspace.community-instance-with-a-long-name.example.org', 'rejected', 'stale_peering_on_remote'),
+  peer('rj-stale', 'chat.community-instance-with-a-long-name.example.org', 'rejected', 'stale_peering_on_remote'),
   peer('rj-legacy', 'older.example', 'rejected', null),
 ];
 
@@ -102,8 +102,8 @@ const ADMIN_SETTINGS: InstanceAdminSettings = {
 
 const ADMIN: User = {
   id: 'workbench-admin',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,

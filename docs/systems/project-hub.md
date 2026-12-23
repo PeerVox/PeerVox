@@ -34,7 +34,7 @@ Source files:
 
 Every URL the page opens lives in `PROJECT_LINKS` in `projectLinks.ts`. Read
 it there; this document does not copy them. They point at the project
-this build comes from. The instance's own source offer (a fork's `BACKSPACE_SOURCE_URL`) comes from the
+this build comes from. The instance's own source offer (a fork's `PEERVOX_SOURCE_URL`) comes from the
 instance info and is shown only in "This instance".
 
 `funding` and `community` both ship as `null`. A null value hides its card, so

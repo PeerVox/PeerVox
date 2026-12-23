@@ -91,7 +91,7 @@ const UNREACHABLE = 'Outer Space is not reachable right now. Inner Space still w
 
 function registryEntry(origin: string, status: FederationRegistryEntry['status']): [string, FederationRegistryEntry] {
   return [origin, {
-    origin, label: '', username: 'jannis@home.example', remoteUserId: 'r1', status,
+    origin, label: '', username: 'jasper@home.example', remoteUserId: 'r1', status,
     addedAt: 1, lastConnectedAt: null, disconnectedAt: null, errorMessage: null,
   }];
 }
@@ -102,7 +102,7 @@ function liveInstance(origin: string, status: ConnectedInstance['status']): Conn
     label: new URL(origin).host,
     token: 'tok',
     user: {} as ConnectedInstance['user'],
-    username: 'jannis@home.example',
+    username: 'jasper@home.example',
     status,
     api: {} as ConnectedInstance['api'],
   };

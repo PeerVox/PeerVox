@@ -35,7 +35,7 @@ function user(id: string, name: string): User {
   };
 }
 
-const OWNER: MemberWithUser = { spaceId: SPACE_ID, userId: 'u-owner', nickname: 'Skipper', joinedAt: 1, user: user('u-owner', 'Jannis'), roles: [] };
+const OWNER: MemberWithUser = { spaceId: SPACE_ID, userId: 'u-owner', nickname: 'Skipper', joinedAt: 1, user: user('u-owner', 'Jasper'), roles: [] };
 const GUEST: MemberWithUser = { spaceId: SPACE_ID, userId: 'u-guest', nickname: null, joinedAt: 1, user: user('u-guest', 'Mira'), roles: [] };
 
 beforeEach(() => {
@@ -52,7 +52,7 @@ describe.each([
     render(<MemoryRouter>{renderSurface()}</MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Captain — 1' })).toBeInTheDocument();
     expect(screen.getByText('Skipper')).toBeInTheDocument();
-    expect(screen.queryByText('Jannis')).not.toBeInTheDocument();
+    expect(screen.queryByText('Jasper')).not.toBeInTheDocument();
   });
 
   it('shows the default heading after a reset', () => {
@@ -65,7 +65,7 @@ describe.each([
     const { unmount } = render(<MemoryRouter>{renderSurface()}</MemoryRouter>);
     expect(screen.queryByRole('button', { name: 'Edit owner title' })).not.toBeInTheDocument();
     unmount();
-    useAuthStore.setState({ user: user('u-owner', 'Jannis') });
+    useAuthStore.setState({ user: user('u-owner', 'Jasper') });
     render(<MemoryRouter>{renderSurface()}</MemoryRouter>);
     expect(screen.getByRole('button', { name: 'Edit owner title' })).toBeInTheDocument();
   });

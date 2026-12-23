@@ -8,7 +8,7 @@ import { UploadQueue } from './uploadQueue.js';
 const roots: string[] = [];
 
 function setup() {
-  const root = fs.mkdtempSync(path.join(tmpdir(), 'backspace-queue-'));
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'peervox-queue-'));
   roots.push(root);
   const source = path.join(root, 'staged');
   fs.writeFileSync(source, 'original');

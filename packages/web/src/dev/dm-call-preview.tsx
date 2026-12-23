@@ -70,7 +70,7 @@ function person(id: string, username: string, displayName: string | null, avatar
   } as User;
 }
 
-const ME = person('me', 'jannis', 'Jannis', 'lavender');
+const ME = person('me', 'jasper', 'Jasper', 'lavender');
 const ALICE = person('alice', 'alice', 'Alice', 'rose');
 const BOB = person('bob', 'bob', 'Bob', 'mint');
 const LONG = person('long', 'maximiliane', 'Maximiliane von Hohenzollern-Sigmaringen', 'peach');

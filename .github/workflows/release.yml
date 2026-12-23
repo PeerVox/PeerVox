@@ -141,7 +141,7 @@ jobs:
           tags: peervox:scan
           labels: ${{ steps.docker_meta.outputs.labels }}
           build-args: |
-            BACKSPACE_COMMIT=${{ steps.build_meta.outputs.commit }}
+            PEERVOX_COMMIT=${{ steps.build_meta.outputs.commit }}
           cache-from: type=gha,scope=${{ matrix.cache }}
           cache-to: type=gha,mode=max,scope=${{ matrix.cache }}
 
@@ -175,7 +175,7 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           labels: ${{ steps.docker_meta.outputs.labels }}
           build-args: |
-            BACKSPACE_COMMIT=${{ steps.build_meta.outputs.commit }}
+            PEERVOX_COMMIT=${{ steps.build_meta.outputs.commit }}
           outputs: type=image,name=${{ steps.build_meta.outputs.image }},push-by-digest=true,name-canonical=true,push=true
           sbom: true
           provenance: true

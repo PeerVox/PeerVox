@@ -1064,7 +1064,7 @@ export class PeerVoxApiClient {
       deleteUser: (userId) =>
         request<{ success: boolean }>('DELETE', `/admin/users/${userId}`),
       // `refresh` bypasses the server's six-hour cache for an explicit
-      // "Check again" click. It cannot bypass BACKSPACE_UPDATE_CHECK.
+      // "Check again" click. It cannot bypass PEERVOX_UPDATE_CHECK.
       updateStatus: (refresh = false) =>
         request<InstanceUpdateStatus>(
           'GET',

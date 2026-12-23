@@ -363,7 +363,7 @@
     "upToDate": "您当前运行的是最新版本。",
     "disabled": {
       "title": "更新检查功能已关闭",
-      "description": "此实例不会主动联网请求 GitHub。在您的 <code>.env</code> 中配置 <code>BACKSPACE_UPDATE_CHECK=true</code> 可开启自动检测，或者您可以自行查看 GitHub Releases 页面。"
+      "description": "此实例不会主动联网请求 GitHub。在您的 <code>.env</code> 中配置 <code>PEERVOX_UPDATE_CHECK=true</code> 可开启自动检测，或者您可以自行查看 GitHub Releases 页面。"
     },
     "rateLimited": {
       "title": "GitHub 限制了查询频率",

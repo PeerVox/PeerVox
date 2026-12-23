@@ -111,7 +111,7 @@ function seed(): void {
     currentSpaceId: SPACE_ID,
     roles: [EVERYONE, MODS, HELPERS, MEMBERS_ROLE],
     members: [
-      member(user('owner', 'Jannis'), []),
+      member(user('owner', 'Jasper'), []),
       member(user('senior', 'Ada'), [MODS]),
       member(VIEWER, [HELPERS]),
       member(user('peer', 'Kai', 'idle'), [HELPERS]),
@@ -146,7 +146,7 @@ const HELD_OVERRIDES: Override[] = [
 function seedHeld(scene: Scene): void {
   seed();
   const owner = scene === 'held-owner';
-  if (owner) useAuthStore.setState({ user: user('owner', 'Jannis') });
+  if (owner) useAuthStore.setState({ user: user('owner', 'Jasper') });
   useUIStore.setState({ isMobile: scene === 'held-mobile' });
   useSpaceStore.setState({
     roles: [EVERYONE, MODS, HELPERS, H_MEMBERS],
@@ -188,7 +188,7 @@ const ORDER_ROLES = [O_ADMINS, O_MODS, O_HELPERS, O_HOSTS, O_REGULARS, O_GUESTS,
 
 function seedOrder(scene: Scene): void {
   const asModerator = scene === 'order-moderator' || scene === 'order-mobile-moderator';
-  const viewer = asModerator ? user('mod', 'Mira') : user('owner', 'Jannis');
+  const viewer = asModerator ? user('mod', 'Mira') : user('owner', 'Jasper');
   useAuthStore.setState({ user: viewer });
   useUIStore.setState({ isMobile: scene === 'order-mobile' || scene === 'order-mobile-moderator' });
   useSpaceStore.setState({
@@ -196,7 +196,7 @@ function seedOrder(scene: Scene): void {
     currentSpaceId: SPACE_ID,
     roles: ORDER_ROLES,
     members: [
-      member(user('owner', 'Jannis'), []),
+      member(user('owner', 'Jasper'), []),
       member(user('admin', 'Ada'), [O_ADMINS]),
       member(user('mod', 'Mira'), [O_MODS]),
       member(user('helper', 'Hana'), [O_HELPERS]),

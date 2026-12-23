@@ -114,8 +114,8 @@ function socketFor(origin: string): FakeWebSocket {
   return ws;
 }
 
-/** jannis, native on the page's instance. */
-const jannis = user({ id: 'jannis', status: 'dnd' });
+/** jasper, native on the page's instance. */
+const jasper = user({ id: 'jasper', status: 'dnd' });
 /** erin@nova signed in directly on the page's instance: a replicated row. */
 const erinHere = user({ id: 'erin-here', username: 'erin@nova.example', homeInstance: 'nova.example', homeUserId: 'erin-nova' });
 /** erin's own row on her true home. */
@@ -135,14 +135,14 @@ afterEach(() => {
 
 describe('status resend to a remote instance on ready', () => {
   it("re-sends a native session's dnd to its own federated identity on the remote", () => {
-    useAuthStore.setState({ user: jannis, trueHomeStatus: null });
+    useAuthStore.setState({ user: jasper, trueHomeStatus: null });
     const nova = socketFor(NOVA);
-    nova.deliver(ready(user({ id: 'jannis-on-nova', homeInstance: PAGE_HOST, homeUserId: 'jannis', status: 'online' })));
+    nova.deliver(ready(user({ id: 'jasper-on-nova', homeInstance: PAGE_HOST, homeUserId: 'jasper', status: 'online' })));
     expect(nova.statusSends()).toEqual(['dnd']);
   });
 
   it('sends nothing to a separate account that merely lives on the remote', () => {
-    useAuthStore.setState({ user: jannis, trueHomeStatus: null });
+    useAuthStore.setState({ user: jasper, trueHomeStatus: null });
     const nova = socketFor(NOVA);
     nova.deliver(ready(user({ id: 'someone-on-nova', status: 'online' })));
     expect(nova.statusSends()).toEqual([]);
@@ -161,10 +161,10 @@ describe('status resend to a remote instance on ready', () => {
 
 describe("the user's own status as the alert gate sees it", () => {
   it('ignores a remote instance reporting its view of a native session', () => {
-    useAuthStore.setState({ user: jannis, trueHomeStatus: null });
+    useAuthStore.setState({ user: jasper, trueHomeStatus: null });
     const nova = socketFor(NOVA);
-    nova.deliver(presence('jannis-on-nova', 'online'));
-    nova.deliver(presence('jannis', 'online'));
+    nova.deliver(presence('jasper-on-nova', 'online'));
+    nova.deliver(presence('jasper', 'online'));
     expect(useAuthStore.getState().user?.status).toBe('dnd');
     expect(alertsAllowed('message')).toBe(false);
   });
@@ -190,9 +190,9 @@ describe("the user's own status as the alert gate sees it", () => {
   });
 
   it('takes a change made on another device of a native session from the home socket', () => {
-    useAuthStore.setState({ user: user({ id: 'jannis', status: 'online' }), trueHomeStatus: null });
+    useAuthStore.setState({ user: user({ id: 'jasper', status: 'online' }), trueHomeStatus: null });
     const home = socketFor('');
-    home.deliver(presence('jannis', 'dnd'));
+    home.deliver(presence('jasper', 'dnd'));
     expect(alertsAllowed('message')).toBe(false);
   });
 });

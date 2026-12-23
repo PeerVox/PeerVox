@@ -29,7 +29,7 @@ import { stickerRoutes, encodeSticker, _resetStickerUploadLimit } from './sticke
 
 beforeEach(async () => {
   _resetStickerUploadLimit();
-  settings.uploadDir = await mkdtemp(path.join(tmpdir(), 'backspace-stickers-'));
+  settings.uploadDir = await mkdtemp(path.join(tmpdir(), 'peervox-stickers-'));
   sqlite = new Database(':memory:');
   sqlite.pragma('foreign_keys = ON');
   db = drizzle(sqlite, { schema });

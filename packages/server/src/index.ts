@@ -5,6 +5,7 @@ import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import fastifyStatic from '@fastify/static';
 import { config } from './config.js';
+import { legacyEnvKeysInUse } from './utils/renamedEnv.js';
 import { startUploadQueue, stopUploadQueue } from './storage/index.js';
 import { getDb, getRawDb, closeDatabase } from './db/index.js';
 import { checkFfmpeg } from './utils/thumbnail.js';
@@ -267,6 +268,12 @@ async function main(): Promise<void> {
     startUploadQueue();
     await app.listen({ port: config.port, host: config.host });
     console.log(`PeerVox server running at http://${config.host}:${config.port}`);
+    const legacyKeys = legacyEnvKeysInUse();
+    if (legacyKeys.length > 0) {
+      console.warn(
+        `[config] ${legacyKeys.join(', ')}: these names still work, but the prefix is now PEERVOX_. Rename them in .env.`
+      );
+    }
   } catch (err) {
     app.log.error(err);
     process.exit(1);

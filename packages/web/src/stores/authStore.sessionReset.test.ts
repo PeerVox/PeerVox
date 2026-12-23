@@ -20,8 +20,8 @@ import { useDirectoryStore } from './directoryStore';
 
 const user: User = {
   id: 'u1',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,
@@ -128,7 +128,7 @@ describe('the session reset fan-out', () => {
     const { api } = await import('../api/client');
     vi.spyOn(api.users, 'deleteAccount').mockResolvedValue({ success: true });
 
-    await useAuthStore.getState().deleteAccount('hunter2', 'jannis');
+    await useAuthStore.getState().deleteAccount('hunter2', 'jasper');
 
     expect(isEmpty()).toBe(true);
   });

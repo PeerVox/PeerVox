@@ -405,7 +405,7 @@
     "upToDate": "Установлена последняя версия.",
     "disabled": {
       "title": "Проверка обновлений отключена",
-      "description": "Этот сервер не обращается к GitHub. Чтобы разрешить проверку, задайте <code>BACKSPACE_UPDATE_CHECK=true</code> в файле <code>.env</code> или посмотрите страницу выпусков самостоятельно."
+      "description": "Этот сервер не обращается к GitHub. Чтобы разрешить проверку, задайте <code>PEERVOX_UPDATE_CHECK=true</code> в файле <code>.env</code> или посмотрите страницу выпусков самостоятельно."
     },
     "rateLimited": {
       "title": "GitHub ограничил частоту запросов",

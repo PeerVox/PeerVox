@@ -47,7 +47,7 @@ beforeEach(() => {
     currentSpaceId: SPACE_ID,
     loadingSpaceId: null,
     members: [
-      member(user('u-owner', 'Jannis', 'online'), []),
+      member(user('u-owner', 'Jasper', 'online'), []),
       member(user('u-mira', 'Mira', 'offline'), [MODS]),
     ],
   });

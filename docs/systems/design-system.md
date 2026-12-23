@@ -1,6 +1,5 @@
 # Design System — "Aether Drift"
 
-Prototype (source of truth): `PeerVox-design-prototype.html` (open in browser)
 Styles: `packages/web/src/styles/globals.css`
 Theme: `packages/web/tailwind.config.js`
 Fonts: DM Sans by default; Inter for the Russian UI; the platform CJK stack for Chinese; system fallbacks (see `docs/systems/localization.md`, "The landing page")
@@ -124,7 +123,7 @@ breakpoint. Native browser zoom and pinch gestures retain their normal behavior.
 
 ## Brand
 
-The mark is the backspace-key glyph. Vector masters live in `assets/brand/`;
+The mark is a P-shaped speech bubble holding a three-bar voice wave. Vector masters live in `assets/brand/`;
 every app icon, favicon, tray icon and social preview is generated from
 them, never hand-edited.
 

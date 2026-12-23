@@ -249,7 +249,7 @@ const OUTER_ENTRIES: DirectoryEntry[] = [
   },
   {
     id: 'outer-3',
-    name: 'Zwiss Alpine Club',
+    name: 'Zebra Alpine Club',
     icon: null,
     banner: null,
     avatarColor: 'rose',
@@ -257,8 +257,8 @@ const OUTER_ENTRIES: DirectoryEntry[] = [
     visibility: 'public',
     memberCount: 23,
     createdAt: 7,
-    origin: 'https://zwiss.example',
-    instanceName: 'Zwiss',
+    origin: 'https://zebra.example',
+    instanceName: 'Zebra',
     federatedRegistrationOpen: false,
   },
   {
@@ -433,8 +433,8 @@ function seedStores(scene: Scene): void {
 /** The signed-in user the modal names as the home of the password it asks for. */
 const HOME_USER: User = {
   id: 'workbench-user',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,
@@ -468,7 +468,7 @@ function seedConnectScene(scene: Scene): void {
   useDirectoryStore.setState({
     connectAndJoin: async () => ({
       kind: 'needs-remote-password',
-      remoteUsername: 'jannis@home.example',
+      remoteUsername: 'jasper@home.example',
       reason: closed ? 'registration-closed' : 'credential-refused',
     }),
     loginAndJoin: async () => ({ kind: 'requested' }),
@@ -526,7 +526,7 @@ function registryEntry(origin: string, label: string, status: FederationRegistry
   return {
     origin,
     label,
-    username: 'jannis@home.example',
+    username: 'jasper@home.example',
     remoteUserId: 'remote-user',
     status,
     addedAt: 1,
@@ -542,7 +542,7 @@ function liveInstance(origin: string, label: string, status: ConnectedInstance['
     label,
     token: 'workbench-token',
     user: HOME_USER,
-    username: 'jannis@home.example',
+    username: 'jasper@home.example',
     status,
     api: {} as ConnectedInstance['api'],
   };
@@ -560,7 +560,7 @@ function isConnectionsScene(scene: Scene): boolean {
 }
 
 /** The expired instance every `connections-*` scene reconnects. */
-const EXPIRED_ORIGIN = 'https://zwiss.example';
+const EXPIRED_ORIGIN = 'https://zebra.example';
 
 /**
  * What the scene's `reauthenticateInstance` does with the submitted
@@ -576,7 +576,7 @@ function reauthFor(scene: Scene): (origin: string, password: string) => Promise<
         new HttpError(401, 'invalid_credentials', { error: 'invalid_credentials', code: 'invalid_credentials', statusCode: 401 }, 'invalid_credentials'),
       );
     case 'connections-other-password':
-      return () => Promise.reject(new RemoteLoginRequiredError('jannis@home.example', 'credential-refused'));
+      return () => Promise.reject(new RemoteLoginRequiredError('jasper@home.example', 'credential-refused'));
     case 'connections-peer-down':
       return () => Promise.reject(
         new HttpError(503, 'peer_unreachable', { error: 'peer_unreachable', code: 'peer_unreachable', statusCode: 503 }, 'peer_unreachable'),
@@ -584,7 +584,7 @@ function reauthFor(scene: Scene): (origin: string, password: string) => Promise<
     case 'connections-recovered':
       return async (origin: string) => {
         const registry = new Map(useInstanceStore.getState().registry);
-        registry.set(origin, registryEntry(origin, 'Zwiss', 'connected'));
+        registry.set(origin, registryEntry(origin, 'Zebra', 'connected'));
         useInstanceStore.setState({
           registry,
           instances: useInstanceStore.getState().instances.map((i) =>
@@ -603,12 +603,12 @@ function seedConnectionsScene(scene: Scene): void {
   useInstanceStore.setState({
     instances: [
       liveInstance('https://nova.example', 'Nova', 'connected'),
-      liveInstance(EXPIRED_ORIGIN, 'Zwiss', 'error'),
+      liveInstance(EXPIRED_ORIGIN, 'Zebra', 'error'),
       liveInstance('https://orbit.example', 'Orbit', 'disconnected'),
     ],
     registry: new Map([
       ['https://nova.example', registryEntry('https://nova.example', 'Nova', 'connected')],
-      [EXPIRED_ORIGIN, registryEntry(EXPIRED_ORIGIN, 'Zwiss', 'auth_expired')],
+      [EXPIRED_ORIGIN, registryEntry(EXPIRED_ORIGIN, 'Zebra', 'auth_expired')],
       ['https://orbit.example', registryEntry('https://orbit.example', '', 'unreachable')],
     ]),
     reconnectInstance: async () => {},
@@ -637,7 +637,7 @@ async function driveConnectionsScene(scene: Scene): Promise<void> {
   if (scene === 'connections-panel') {
     // The row's actions live behind its own disclosure, so the row opens first.
     const row = await waitForElement(
-      () => Array.from(document.querySelectorAll<HTMLElement>('span')).find((e) => e.textContent === 'Zwiss'),
+      () => Array.from(document.querySelectorAll<HTMLElement>('span')).find((e) => e.textContent === 'Zebra'),
       'the expired registry row did not render',
     );
     row.click();

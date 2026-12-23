@@ -74,11 +74,11 @@ describe('ChannelSidebar own status dot', () => {
   });
 
   it("shows a native session's own status", () => {
-    const jannis = user({ id: 'jannis', username: 'jannis', status: 'idle' });
-    useAuthStore.setState({ user: jannis, trueHomeStatus: null });
+    const jasper = user({ id: 'jasper', username: 'jasper', status: 'idle' });
+    useAuthStore.setState({ user: jasper, trueHomeStatus: null });
 
     renderSidebar();
 
-    expect(ownDotClass('jannis')).toContain('bg-status-idle');
+    expect(ownDotClass('jasper')).toContain('bg-status-idle');
   });
 });

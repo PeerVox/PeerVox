@@ -15,8 +15,8 @@ vi.mock('../../audio/AudioManager', () => ({
 
 const homeUser: User = {
   id: 'u1',
-  username: 'jannis',
-  displayName: 'Jannis',
+  username: 'jasper',
+  displayName: 'Jasper',
   avatar: null,
   banner: null,
   accentColor: null,
@@ -35,7 +35,7 @@ function registryEntry(origin: string, status: FederationRegistryEntry['status']
   return {
     origin,
     label,
-    username: 'jannis@home.example',
+    username: 'jasper@home.example',
     remoteUserId: 'r1',
     status,
     addedAt: 1,
@@ -51,7 +51,7 @@ function liveInstance(origin: string, status: ConnectedInstance['status']): Conn
     label: new URL(origin).host,
     token: 'tok',
     user: homeUser,
-    username: 'jannis@home.example',
+    username: 'jasper@home.example',
     status,
     api: {} as ConnectedInstance['api'],
   };
@@ -95,17 +95,17 @@ describe('ConnectionChips', () => {
 
   it('shows one chip per auth_expired and unreachable entry, and none for disconnected', () => {
     seed([
-      registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss'),
+      registryEntry('https://zebra.example', 'auth_expired', 'Zebra'),
       registryEntry('https://orbit.example', 'unreachable'),
       registryEntry('https://quiet.example', 'disconnected'),
       registryEntry('https://fine.example', 'connected'),
     ]);
     render(<ConnectionChips onRecovered={onRecovered} />);
 
-    expect(screen.getByText('Zwiss')).toBeInTheDocument();
+    expect(screen.getByText('Zebra')).toBeInTheDocument();
     expect(screen.getByText('session expired')).toBeInTheDocument();
     // The accessible name carries the instance, so two chips never read the same.
-    expect(screen.getByRole('button', { name: 'Reconnect Zwiss' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reconnect Zebra' })).toBeInTheDocument();
 
     // The label falls back to the host when the registry has none.
     expect(screen.getByText('orbit.example')).toBeInTheDocument();
@@ -119,7 +119,7 @@ describe('ConnectionChips', () => {
 
   it('carries the state in the dot: rose for auth_expired, amber for unreachable', () => {
     seed([
-      registryEntry('https://zwiss.example', 'auth_expired'),
+      registryEntry('https://zebra.example', 'auth_expired'),
       registryEntry('https://orbit.example', 'unreachable'),
     ]);
     render(<ConnectionChips onRecovered={onRecovered} />);
@@ -132,8 +132,8 @@ describe('ConnectionChips', () => {
 
   it('hides a chip while its live instance is connecting on its own', () => {
     seed(
-      [registryEntry('https://zwiss.example', 'auth_expired')],
-      [liveInstance('https://zwiss.example', 'connecting')],
+      [registryEntry('https://zebra.example', 'auth_expired')],
+      [liveInstance('https://zebra.example', 'connecting')],
     );
     const { container } = render(<ConnectionChips onRecovered={onRecovered} />);
     expect(container).toBeEmptyDOMElement();
@@ -145,8 +145,8 @@ describe('ConnectionChips', () => {
     // the chip for that moment unmounted the form and took the half-typed
     // password with it.
     seed(
-      [registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')],
-      [liveInstance('https://zwiss.example', 'error')],
+      [registryEntry('https://zebra.example', 'auth_expired', 'Zebra')],
+      [liveInstance('https://zebra.example', 'error')],
     );
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
@@ -155,7 +155,7 @@ describe('ConnectionChips', () => {
     await user.type(screen.getByLabelText('Your home account password'), 'hunter2');
 
     act(() => {
-      useInstanceStore.setState({ instances: [liveInstance('https://zwiss.example', 'connecting')] });
+      useInstanceStore.setState({ instances: [liveInstance('https://zebra.example', 'connecting')] });
     });
 
     expect(screen.getByLabelText('Your home account password')).toHaveValue('hunter2');
@@ -164,19 +164,19 @@ describe('ConnectionChips', () => {
   it('still hides a closed chip on the same flip', async () => {
     seed(
       [
-        registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss'),
+        registryEntry('https://zebra.example', 'auth_expired', 'Zebra'),
         registryEntry('https://orbit.example', 'auth_expired', 'Orbit'),
       ],
-      [liveInstance('https://zwiss.example', 'error')],
+      [liveInstance('https://zebra.example', 'error')],
     );
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
-    await user.click(screen.getByRole('button', { name: 'Reconnect Zwiss' }));
+    await user.click(screen.getByRole('button', { name: 'Reconnect Zebra' }));
     act(() => {
       useInstanceStore.setState({
         instances: [
-          liveInstance('https://zwiss.example', 'connecting'),
+          liveInstance('https://zebra.example', 'connecting'),
           liveInstance('https://orbit.example', 'connecting'),
         ],
       });
@@ -192,8 +192,8 @@ describe('ConnectionChips', () => {
     // the origin must leave the open set with it: otherwise it would go on
     // exempting a chip that has nothing open to protect.
     seed(
-      [registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')],
-      [liveInstance('https://zwiss.example', 'error')],
+      [registryEntry('https://zebra.example', 'auth_expired', 'Zebra')],
+      [liveInstance('https://zebra.example', 'error')],
     );
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
@@ -202,7 +202,7 @@ describe('ConnectionChips', () => {
 
     act(() => {
       useInstanceStore.setState({
-        registry: new Map([['https://zwiss.example', registryEntry('https://zwiss.example', 'unreachable', 'Zwiss')]]),
+        registry: new Map([['https://zebra.example', registryEntry('https://zebra.example', 'unreachable', 'Zebra')]]),
       });
     });
     expect(screen.queryByLabelText('Your home account password')).not.toBeInTheDocument();
@@ -210,13 +210,13 @@ describe('ConnectionChips', () => {
 
     // The chip is an ordinary one again, so the connecting rule applies to it.
     act(() => {
-      useInstanceStore.setState({ instances: [liveInstance('https://zwiss.example', 'connecting')] });
+      useInstanceStore.setState({ instances: [liveInstance('https://zebra.example', 'connecting')] });
     });
-    expect(screen.queryByText('Zwiss')).not.toBeInTheDocument();
+    expect(screen.queryByText('Zebra')).not.toBeInTheDocument();
   });
 
   it('a connection that comes back and expires again opens an empty form', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
@@ -225,12 +225,12 @@ describe('ConnectionChips', () => {
 
     // Restored from the Connections panel, then expired again later.
     act(() => {
-      useInstanceStore.setState({ registry: new Map([['https://zwiss.example', registryEntry('https://zwiss.example', 'connected', 'Zwiss')]]) });
+      useInstanceStore.setState({ registry: new Map([['https://zebra.example', registryEntry('https://zebra.example', 'connected', 'Zebra')]]) });
     });
     expect(screen.queryByLabelText('Your home account password')).not.toBeInTheDocument();
 
     act(() => {
-      useInstanceStore.setState({ registry: new Map([['https://zwiss.example', registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]]) });
+      useInstanceStore.setState({ registry: new Map([['https://zebra.example', registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]]) });
     });
 
     expect(screen.queryByLabelText('Your home account password')).not.toBeInTheDocument();
@@ -284,10 +284,10 @@ describe('ConnectionChips', () => {
   });
 
   it('Reconnect expands into the password form, submits, collapses on success and reports recovery', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     reauthenticateInstance.mockImplementationOnce(async (origin: string) => {
       const registry = new Map(useInstanceStore.getState().registry);
-      registry.set(origin, registryEntry(origin, 'connected', 'Zwiss'));
+      registry.set(origin, registryEntry(origin, 'connected', 'Zebra'));
       useInstanceStore.setState({ registry, instances: [liveInstance(origin, 'connected')] });
     });
     const user = userEvent.setup();
@@ -299,19 +299,19 @@ describe('ConnectionChips', () => {
     const password = screen.getByLabelText('Your home account password');
     expect(password).toHaveFocus();
     // The password manager gets the account's username from a hidden field.
-    expect(container.querySelector('input[autocomplete="username"]')).toHaveValue('jannis@home.example');
+    expect(container.querySelector('input[autocomplete="username"]')).toHaveValue('jasper@home.example');
     expect(screen.getByRole('button', { name: 'Connect' })).toBeDisabled();
 
     await user.type(password, 'hunter2');
     await user.click(screen.getByRole('button', { name: 'Connect' }));
 
-    expect(reauthenticateInstance).toHaveBeenCalledWith('https://zwiss.example', 'hunter2');
+    expect(reauthenticateInstance).toHaveBeenCalledWith('https://zebra.example', 'hunter2');
     await waitFor(() => expect(onRecovered).toHaveBeenCalledOnce());
     expect(container).toBeEmptyDOMElement();
   });
 
   it('Cancel collapses the form and keeps the chip', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
@@ -325,7 +325,7 @@ describe('ConnectionChips', () => {
   });
 
   it('shows the described error inline when the reauth fails, and stays expanded', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     reauthenticateInstance.mockRejectedValueOnce(
       new HttpError(401, 'invalid_credentials', { error: 'x', code: 'invalid_credentials', statusCode: 401 }, 'invalid_credentials'),
     );
@@ -343,7 +343,7 @@ describe('ConnectionChips', () => {
 
   it('the expanded chip is a panel on its own row, not a stretched pill', async () => {
     seed([
-      registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss'),
+      registryEntry('https://zebra.example', 'auth_expired', 'Zebra'),
       registryEntry('https://orbit.example', 'unreachable'),
     ]);
     const user = userEvent.setup();
@@ -360,13 +360,13 @@ describe('ConnectionChips', () => {
     // Bounded by the form it holds, never by the section it sits in.
     expect(panel).toHaveClass('max-w-[22rem]');
     // The identity line keeps its reading order above the field.
-    expect(expired?.textContent?.indexOf('Zwiss')).toBeLessThan(expired?.textContent?.indexOf('session expired') ?? -1);
+    expect(expired?.textContent?.indexOf('Zebra')).toBeLessThan(expired?.textContent?.indexOf('session expired') ?? -1);
     // The sibling chip is untouched and still a pill.
     expect(unreachable).toHaveClass('glass-pill');
   });
 
   it('the error sits inside the field block, under the field it is about', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     reauthenticateInstance.mockRejectedValueOnce(
       new HttpError(401, 'invalid_credentials', { error: 'x', code: 'invalid_credentials', statusCode: 401 }, 'invalid_credentials'),
     );
@@ -384,7 +384,7 @@ describe('ConnectionChips', () => {
   });
 
   it('an unreachable instance surfaces its own text rather than a password error', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     reauthenticateInstance.mockRejectedValueOnce(
       new HttpError(503, 'peer_unreachable', { error: 'x', code: 'peer_unreachable', statusCode: 503 }, 'peer_unreachable'),
     );
@@ -399,7 +399,7 @@ describe('ConnectionChips', () => {
   });
 
   it('while submitting the action reads the connecting word and Cancel is inert', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     let finish: () => void = () => {};
     reauthenticateInstance.mockImplementationOnce(() => new Promise<void>((resolve) => { finish = resolve; }));
     const user = userEvent.setup();
@@ -424,18 +424,18 @@ describe('ConnectionChips', () => {
   });
 
   it('Enter in the field submits the form', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
     await user.click(screen.getByRole('button', { name: /^Reconnect/ }));
     await user.type(screen.getByLabelText('Your home account password'), 'hunter2{Enter}');
 
-    await waitFor(() => expect(reauthenticateInstance).toHaveBeenCalledWith('https://zwiss.example', 'hunter2'));
+    await waitFor(() => expect(reauthenticateInstance).toHaveBeenCalledWith('https://zebra.example', 'hunter2'));
   });
 
   it('Escape collapses the form and hands focus back to the chip action', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
@@ -450,7 +450,7 @@ describe('ConnectionChips', () => {
   });
 
   it('Cancel hands focus back to the chip action too', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
@@ -461,8 +461,8 @@ describe('ConnectionChips', () => {
   });
 
   it('a different password on the instance moves to the per-instance login instead of a dead end', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
-    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jannis@home.example', 'credential-refused'));
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
+    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jasper@home.example', 'credential-refused'));
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
@@ -474,15 +474,15 @@ describe('ConnectionChips', () => {
     expect(screen.queryByText('Account exists with a different password on this instance')).not.toBeInTheDocument();
     // The second phase, with the username the error carried already in it.
     expect(await screen.findByPlaceholderText('Password on the remote instance')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Your username on this instance')).toHaveValue('jannis@home.example');
+    expect(screen.getByPlaceholderText('Your username on this instance')).toHaveValue('jasper@home.example');
     expect(screen.getByText(/does not accept the credential your home instance issued/)).toBeInTheDocument();
     // The home password the instance did not refuse is no longer asked for.
     expect(screen.queryByLabelText('Your home account password')).not.toBeInTheDocument();
   });
 
   it('the account being restored is shown but not editable', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
-    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jannis@home.example', 'credential-refused'));
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
+    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jasper@home.example', 'credential-refused'));
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
@@ -496,11 +496,11 @@ describe('ConnectionChips', () => {
     const field = await screen.findByPlaceholderText('Your username on this instance');
     expect(field).toHaveAttribute('readonly');
     await user.type(field, 'someone-else');
-    expect(field).toHaveValue('jannis@home.example');
+    expect(field).toHaveValue('jasper@home.example');
   });
 
   it('the error is announced, not only shown', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     reauthenticateInstance.mockRejectedValueOnce(
       new HttpError(401, 'invalid_credentials', { error: 'x', code: 'invalid_credentials', statusCode: 401 }, 'invalid_credentials'),
     );
@@ -515,11 +515,11 @@ describe('ConnectionChips', () => {
   });
 
   it('a success on the per-instance login restores the connection like any other path', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
-    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jannis@home.example', 'credential-refused'));
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
+    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jasper@home.example', 'credential-refused'));
     loginToRemote.mockImplementationOnce(async (origin: string) => {
       const registry = new Map(useInstanceStore.getState().registry);
-      registry.set(origin, registryEntry(origin, 'connected', 'Zwiss'));
+      registry.set(origin, registryEntry(origin, 'connected', 'Zebra'));
       useInstanceStore.setState({ registry, instances: [liveInstance(origin, 'connected')] });
     });
     const user = userEvent.setup();
@@ -532,14 +532,14 @@ describe('ConnectionChips', () => {
     await user.type(await screen.findByPlaceholderText('Password on the remote instance'), 'local-pw');
     await user.click(screen.getByRole('button', { name: 'Login & Connect' }));
 
-    await waitFor(() => expect(loginToRemote).toHaveBeenCalledWith('https://zwiss.example', 'jannis@home.example', 'local-pw'));
+    await waitFor(() => expect(loginToRemote).toHaveBeenCalledWith('https://zebra.example', 'jasper@home.example', 'local-pw'));
     await waitFor(() => expect(onRecovered).toHaveBeenCalledOnce());
     expect(container).toBeEmptyDOMElement();
   });
 
   it('a refused per-instance login shows its own error and keeps the second phase', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
-    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jannis@home.example', 'credential-refused'));
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
+    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jasper@home.example', 'credential-refused'));
     loginToRemote.mockRejectedValueOnce(
       new HttpError(401, 'invalid_credentials', { error: 'x', code: 'invalid_credentials', statusCode: 401 }, 'invalid_credentials'),
     );
@@ -561,7 +561,7 @@ describe('ConnectionChips', () => {
   });
 
   it('the surface is named and marked busy while a request runs', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
     let finish: () => void = () => {};
     reauthenticateInstance.mockImplementationOnce(() => new Promise<void>((resolve) => { finish = resolve; }));
     const user = userEvent.setup();
@@ -584,8 +584,8 @@ describe('ConnectionChips', () => {
   });
 
   it('Escape collapses the second phase too', async () => {
-    seed([registryEntry('https://zwiss.example', 'auth_expired', 'Zwiss')]);
-    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jannis@home.example', 'credential-refused'));
+    seed([registryEntry('https://zebra.example', 'auth_expired', 'Zebra')]);
+    reauthenticateInstance.mockRejectedValueOnce(new RemoteLoginRequiredError('jasper@home.example', 'credential-refused'));
     const user = userEvent.setup();
     render(<ConnectionChips onRecovered={onRecovered} />);
 
@@ -605,10 +605,10 @@ describe('RemoteLoginRequiredError', () => {
   // The class passes its code to super(); a wrong argument there would leave
   // every surface showing the English message with nothing else failing.
   it('describes itself from the catalog rather than from its own message', () => {
-    expect(describeError(new RemoteLoginRequiredError('jannis@home.example', 'credential-refused'))).toBe(
+    expect(describeError(new RemoteLoginRequiredError('jasper@home.example', 'credential-refused'))).toBe(
       'Your account on that instance has a password of its own. Sign in with it to reconnect.',
     );
-    expect(describeError(new RemoteLoginRequiredError('jannis@home.example', 'registration-closed'))).toBe(
+    expect(describeError(new RemoteLoginRequiredError('jasper@home.example', 'registration-closed'))).toBe(
       'This instance is not accepting accounts from other instances.',
     );
   });

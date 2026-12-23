@@ -81,7 +81,7 @@ const MIRA = user('u-mira', 'Mira', 'offline', {
 });
 const TOBI = user('u-tobi', 'Tobi', 'offline');
 const ADA = user('u-ada', 'Ada', 'online');
-const OWNER = user('u-owner', 'Jannis', 'online');
+const OWNER = user('u-owner', 'Jasper', 'online');
 const LENA = user('u-lena', 'Lena', 'idle');
 const MAX = user('u-max', 'Maximiliane Theodora von Wolkenstein-Hohenberg', 'online');
 

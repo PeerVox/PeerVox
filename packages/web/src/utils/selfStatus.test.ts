@@ -14,9 +14,9 @@ beforeEach(() => {
   Object.defineProperty(window, 'location', { value: { host: PAGE_HOST }, writable: true });
 });
 
-/** jannis, native on the page's instance (orbit). */
+/** jasper, native on the page's instance (orbit). */
 const native = {
-  id: 'jannis-orbit', status: 'dnd', homeInstance: null, homeUserId: null, federationHomeOrphaned: false,
+  id: 'jasper-orbit', status: 'dnd', homeInstance: null, homeUserId: null, federationHomeOrphaned: false,
 } as Pick<User, 'id' | 'status' | 'homeInstance' | 'homeUserId' | 'federationHomeOrphaned'>;
 
 /** erin@nova signed in directly on orbit: a replicated row whose home is nova. */
@@ -35,7 +35,7 @@ const OTHER = { origin: 'https://other.example', isHome: false };
 
 describe('statusAuthority', () => {
   it('is the session for a native or detached account', () => {
-    expect(statusAuthority(native)).toEqual({ kind: 'session', userId: 'jannis-orbit' });
+    expect(statusAuthority(native)).toEqual({ kind: 'session', userId: 'jasper-orbit' });
     expect(statusAuthority(detached)).toEqual({ kind: 'session', userId: 'kim-orbit' });
   });
 
@@ -62,13 +62,13 @@ describe('myChosenStatus', () => {
 
 describe('ownStatusReport', () => {
   it("takes the session account's own status from the page's instance", () => {
-    expect(ownStatusReport(native, HOME, { userId: 'jannis-orbit', status: 'idle' }))
+    expect(ownStatusReport(native, HOME, { userId: 'jasper-orbit', status: 'idle' }))
       .toEqual({ owner: 'session', status: 'idle' });
   });
 
   it("ignores a remote instance's view of a session-owned account", () => {
-    expect(ownStatusReport(native, NOVA, { userId: 'jannis-orbit', status: 'online' })).toBeNull();
-    expect(ownStatusReport(native, NOVA, { userId: 'jannis-on-nova', status: 'online' })).toBeNull();
+    expect(ownStatusReport(native, NOVA, { userId: 'jasper-orbit', status: 'online' })).toBeNull();
+    expect(ownStatusReport(native, NOVA, { userId: 'jasper-on-nova', status: 'online' })).toBeNull();
   });
 
   it("takes a replicated session's status from its true home, as that home's own row", () => {
@@ -83,25 +83,25 @@ describe('ownStatusReport', () => {
 
   it('ignores other users and offline', () => {
     expect(ownStatusReport(native, HOME, { userId: 'someone', status: 'dnd' })).toBeNull();
-    expect(ownStatusReport(native, HOME, { userId: 'jannis-orbit', status: 'offline' })).toBeNull();
+    expect(ownStatusReport(native, HOME, { userId: 'jasper-orbit', status: 'offline' })).toBeNull();
   });
 });
 
 describe('isMyFederatedIdentity', () => {
   it('matches a remote row homed on the true home with the same home user id', () => {
-    expect(isMyFederatedIdentity(native, { id: 'r', homeInstance: 'orbit.example', homeUserId: 'jannis-orbit' })).toBe(true);
-    expect(isMyFederatedIdentity(native, { id: 'r', homeInstance: 'https://orbit.example:443', homeUserId: 'jannis-orbit' })).toBe(true);
+    expect(isMyFederatedIdentity(native, { id: 'r', homeInstance: 'orbit.example', homeUserId: 'jasper-orbit' })).toBe(true);
+    expect(isMyFederatedIdentity(native, { id: 'r', homeInstance: 'https://orbit.example:443', homeUserId: 'jasper-orbit' })).toBe(true);
   });
 
   it('rejects a separate native account and a different identity', () => {
-    expect(isMyFederatedIdentity(native, { id: 'jannis-orbit', homeInstance: null, homeUserId: null })).toBe(false);
+    expect(isMyFederatedIdentity(native, { id: 'jasper-orbit', homeInstance: null, homeUserId: null })).toBe(false);
     expect(isMyFederatedIdentity(native, { id: 'r', homeInstance: 'orbit.example', homeUserId: 'someone-else' })).toBe(false);
-    expect(isMyFederatedIdentity(native, { id: 'r', homeInstance: 'nova.example', homeUserId: 'jannis-orbit' })).toBe(false);
+    expect(isMyFederatedIdentity(native, { id: 'r', homeInstance: 'nova.example', homeUserId: 'jasper-orbit' })).toBe(false);
   });
 });
 
 describe('statusToAssertOnRemote', () => {
-  const mirror = { id: 'r', homeInstance: 'orbit.example', homeUserId: 'jannis-orbit' };
+  const mirror = { id: 'r', homeInstance: 'orbit.example', homeUserId: 'jasper-orbit' };
 
   it("re-sends a session-owned choice to its own federated identity when that remote's view differs", () => {
     expect(statusToAssertOnRemote(native, { ...mirror, status: 'online' })).toBe('dnd');
@@ -122,7 +122,7 @@ describe('statusToAssertOnRemote', () => {
   });
 
   it('never sends to an account that is not this user', () => {
-    expect(statusToAssertOnRemote(native, { id: 'jannis-orbit', homeInstance: null, homeUserId: null, status: 'online' })).toBeNull();
+    expect(statusToAssertOnRemote(native, { id: 'jasper-orbit', homeInstance: null, homeUserId: null, status: 'online' })).toBeNull();
     expect(statusToAssertOnRemote(native, { id: 'r', homeInstance: 'orbit.example', homeUserId: 'other', status: 'online' })).toBeNull();
   });
 });

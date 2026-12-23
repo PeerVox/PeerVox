@@ -69,7 +69,7 @@ describe('updateProfile: the status goes to the account that owns it', () => {
   });
 
   it("keeps a native session's status on the page's own instance", async () => {
-    const native = user({ id: 'jannis' });
+    const native = user({ id: 'jasper' });
     useAuthStore.setState({ user: native, trueHomeStatus: null });
     const pageUpdate = vi.spyOn(api.users, 'update').mockResolvedValue({ ...native, status: 'dnd' });
 

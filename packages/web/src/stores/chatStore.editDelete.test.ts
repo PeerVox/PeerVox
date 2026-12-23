@@ -38,7 +38,7 @@ import i18n, { initI18n } from '../i18n';
 // why, in their language.
 
 const DM = 'dm-dead';
-const me = { id: 'u-1', username: 'jannis', displayName: null, avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
+const me = { id: 'u-1', username: 'jasper', displayName: null, avatar: null, homeInstance: null, homeUserId: null, createdAt: 1 } as unknown as User;
 
 // A DM message is keyed by its dmChannelId; channelId is empty.
 const original = {
