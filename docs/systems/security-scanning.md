@@ -232,7 +232,7 @@ Two cases from the first pass are worth keeping in mind:
 - The published image carries an SBOM and SLSA provenance.
 - Nothing is published before `ci.yml` has passed on the tagged commit, nor when the
   tag differs from the version in `package.json`.
-- The macOS build runs on a self-hosted runner labelled `backspace-mac`. Only
+- The macOS build runs on a self-hosted runner labelled `peervox-mac`. Only
   `release.yml` may use that label: a pull request workflow using it would run a
   contributor's code on that machine.
 

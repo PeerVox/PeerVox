@@ -359,12 +359,12 @@ jobs:
         include:
           # macOS — universal build (arm64 + x64) on Apple Silicon runner.
           # The maintainer's own Mac, registered as a self-hosted
-          # runner labelled `backspace-mac`, because the hosted macOS queue
+          # runner labelled `peervox-mac`, because the hosted macOS queue
           # could hold a release for an hour. Only this workflow (tag pushes,
           # which need write access) uses that label: no pull request workflow
           # may, or a contributor's code would run on that machine.
           - name: macOS
-            os: [self-hosted, macOS, ARM64, backspace-mac]
+            os: [self-hosted, macOS, ARM64, peervox-mac]
             args: --mac --arm64 --x64
           # Windows — x64 + arm64 on x64 runner.
           # Pinned to windows-2022 (VS 2022 / v17): the windows-latest image
