@@ -45,6 +45,7 @@
     --keyboard-inset: calc(env(keyboard-inset-height, 0px) / var(--interface-scale));
     --app-vh: calc(1vh / var(--interface-scale));
     --app-dvh: calc(1dvh / var(--interface-scale));
+    --app-lvh: calc(1lvh / var(--interface-scale));
     --app-vw: calc(1vw / var(--interface-scale));
     /* ── Matte Surfaces (RGB channels for Tailwind opacity support) ── */
     --bg-base: 11 11 16;

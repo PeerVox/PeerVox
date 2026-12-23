@@ -27,6 +27,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   __resetHomeInstanceInfoForTests();
   useAuthStore.setState({ user: null });
   useUIStore.setState({ mobileScreen: 'spaces', mobileStack: [] });
@@ -58,6 +59,50 @@ it('opens notification settings from the gear on the You tab', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
 
   expect(await screen.findByRole('switch', { name: 'Show notifications' })).toBeVisible();
+});
+
+describe('MobileShell: shell height', () => {
+  it('sizes the shell to the dynamic viewport in Safari browser', () => {
+    // jsdom has no visualViewport, so the keyboard-open branch never fires
+    // and the shell falls back to the closed-keyboard height. In Safari
+    // browser `100lvh` would extend the shell under the URL bar and bottom
+    // toolbar, hiding the bottom nav; `100dvh` fits the visible region.
+    const { container } = render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
+    expect(container.firstElementChild).toHaveStyle({ height: 'calc(100*var(--app-dvh))' });
+  });
+
+  it('fits the standalone app window and reserves the top safe area', () => {
+    // jsdom has no matchMedia; install a standalone-matching stub.
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
+      matches: true,
+      media: '(display-mode: standalone)',
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    const { container } = render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
+    expect(container.firstElementChild).toHaveClass('box-border');
+    expect(container.firstElementChild).toHaveStyle({ height: '100%', paddingTop: 'var(--safe-top)' });
+  });
+
+  it.each([
+    [true, 797, 'max(0px, var(--safe-bottom) - min(var(--safe-top), 47px))'],
+    [true, 844, 'var(--safe-bottom)'],
+    [false, 797, 'var(--safe-bottom)'],
+  ])('accounts for the iPhone app window (standalone: %s, height: %i)', (standalone, height, paddingBottom) => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: standalone }));
+    vi.stubGlobal('screen', { height: 844 });
+    vi.stubGlobal('innerHeight', height);
+    vi.stubGlobal('innerWidth', 390);
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('iPhone');
+
+    render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
+
+    expect(screen.getByRole('navigation')).toHaveStyle({ paddingBottom });
+  });
 });
 
 describe('MobileShell: backspace screen', () => {
