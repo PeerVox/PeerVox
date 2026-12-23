@@ -107,8 +107,13 @@ describe('releaseNotesUrl', () => {
     expect(releaseNotesUrl('1.13.0-rc.1')).toBe(`${REPO}/releases/tag/v1.13.0-rc.1`);
   });
 
+  it('links a nightly to its tag', () => {
+    expect(releaseNotesUrl('1.13.0-nightly.20261223.1')).toBe(`${REPO}/releases/tag/v1.13.0-nightly.20261223.1`);
+  });
+
   it.each([
     ['a -dev suffix', '1.5.1-dev'],
+    ['a nightly without its build number', '1.13.0-nightly.20261223'],
     ['a fork label', 'custom'],
     ['an empty string', ''],
     ['a leading v', 'v1.5.1'],

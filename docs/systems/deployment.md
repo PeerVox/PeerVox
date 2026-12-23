@@ -38,14 +38,14 @@ PeerVox ships as a single application container. In the default **All-in-One** d
 
 | Branch | Receives | Tags accepted |
 |---|---|---|
-| `dev` | features and fixes | none |
+| `dev` | features and fixes | `vX.Y.Z-nightly.YYYYMMDD.N` |
 | `rc` | `dev`, then only fixes for the version being tested | `vX.Y.Z-rc.N` |
 | `main` | `rc` | `vX.Y.Z` |
 
-The bump to `X.Y.Z-rc.1` goes to `dev` before it is merged into `rc`. Later candidates and the final `X.Y.Z` are bumped by a pull request into `rc`, so a stable version carries only what was tested; `rc` is then merged back into `dev`. `release.yml` stops before publishing anything when a tag is on the wrong branch. The GitHub rulesets behind this are listed in [security-scanning.md](security-scanning.md#github-settings).
+The bump to `X.Y.Z-rc.1` goes to `dev` before it is merged into `rc`. Later candidates and the final `X.Y.Z` are bumped by a pull request into `rc`, so a stable version carries only what was tested; `rc` is then merged back into `dev`. A nightly names the version being prepared, the date and the build of that day, and is bumped by a pull request into `dev`. `release.yml` stops before publishing anything when a tag has another form or is on the wrong branch, and marks candidates and nightlies as pre-releases, so installed stable apps are never offered one. The GitHub rulesets behind this are listed in [security-scanning.md](security-scanning.md#github-settings).
 
 - **Multi-arch.** The `image` job builds each architecture on a runner of that architecture (no emulation), scans it, and pushes it by digest, without a tag. `image-publish` then puts both under the public tags with `docker buildx imagetools create`, only if both passed. So a Raspberry Pi pulls a prebuilt image instead of building it (the Vite build OOMs small ARM boxes).
-- **Tags.** `docker/metadata-action` derives `{version}`, `{major}.{minor}`, `latest` (on plain `vX.Y.Z` tags, never on a prerelease), and `sha-<short>`. A `workflow_dispatch` with an extra `tag` input publishes that tag too (e.g. `latest` without cutting a release).
+- **Tags.** `docker/metadata-action` derives `{version}`, `{major}.{minor}`, `latest` (on plain `vX.Y.Z` tags, never on a candidate or a nightly), and `sha-<short>`. A `workflow_dispatch` with an extra `tag` input publishes that tag too (e.g. `latest` without cutting a release).
 - **AGPL § 13 commit stamping is preserved.** The workflow resolves `git rev-parse --short HEAD` and passes it as `--build-arg PEERVOX_COMMIT=…`, exactly like `install.sh`, plus OCI labels (`source`, `licenses=AGPL-3.0-only`, `revision`). The pulled image therefore advertises its exact source version via `GET /api/instance/info`.
 - **Auth.** The push authenticates with the built-in `GITHUB_TOKEN` (`permissions: packages: write`). The GHCR package must be set **public** once for unauthenticated `docker pull` to work.
 - **Compose wiring.** `docker-compose.yml` declares **both** `image: ${PEERVOX_IMAGE:-…ghcr.io/peervox/peervox}:${PEERVOX_IMAGE_TAG:-…latest}` **and** `build: .`. `pull`/`up` uses the image; `up --build` (install.sh's fallback) builds from source and tags the result under the same ref. Operators pin a version or point at a fork's registry via `PEERVOX_IMAGE` / `PEERVOX_IMAGE_TAG`.

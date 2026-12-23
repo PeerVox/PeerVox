@@ -4,9 +4,15 @@ name: Release
 # GHCR and the desktop installers on a draft GitHub release. Nothing is published
 # before the full CI has passed on the tagged commit.
 #
-# A prerelease tag (v1.13.0-rc.1) goes through the same jobs and never moves the
-# `latest` image tag. It is only accepted on a commit of `rc`, and a stable tag on
-# a commit of `main`: tag rules on GitHub can limit who tags, not where.
+# Three forms of tag are accepted, each on one branch only (tag rules on GitHub can
+# limit who tags, not where):
+#
+#   v1.13.0                      on `main`
+#   v1.13.0-rc.1                 on `rc`
+#   v1.13.0-nightly.20261223.1   on `dev`
+#
+# The last two go through the same jobs, are marked as pre-releases, and never move
+# the `latest` image tag.
 
 on:
   push:
@@ -51,10 +57,16 @@ jobs:
             exit 0
           fi
 
-          case "$GITHUB_REF_NAME" in
-            *-*) branch=rc ;;
-            *) branch=main ;;
-          esac
+          base='^v[0-9]+\.[0-9]+\.[0-9]+'
+          if [[ "$GITHUB_REF_NAME" =~ $base$ ]]; then
+            branch=main
+          elif [[ "$GITHUB_REF_NAME" =~ $base-rc\.[0-9]+$ ]]; then
+            branch=rc
+          elif [[ "$GITHUB_REF_NAME" =~ $base-nightly\.[0-9]{8}\.[0-9]+$ ]]; then
+            branch=dev
+          else
+            fail "$GITHUB_REF_NAME is not vX.Y.Z, vX.Y.Z-rc.N or vX.Y.Z-nightly.YYYYMMDD.N."
+          fi
           status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$branch...$GITHUB_SHA" --jq .status)" \
             || fail "Could not compare $GITHUB_REF_NAME with $branch. Does the branch exist?"
           case "$status" in
@@ -368,9 +380,15 @@ jobs:
             echo "The \`.blockmap\` and \`latest*.yml\` files are read by the auto-updater and are not meant to be downloaded by hand."
           } > "$notes"
 
+          # A release that is not marked as a pre-release becomes the latest one,
+          # which is what installed stable apps update to.
+          prerelease=()
+          case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
+
           echo "No release carries $TAG yet — creating the draft."
           gh release create "$TAG" \
             --draft \
+            "${prerelease[@]}" \
             --title "PeerVox $version" \
             --notes-file "$notes"
 

@@ -8,7 +8,8 @@
  * its own version from its package.json rather than holding a copy, and
  * test/version-consistency.test.ts fails if the manifests disagree.
  *
- * Usage: node scripts/bump-version.mjs 1.0.3 (or 1.13.0-rc.1 for a release candidate)
+ * Usage: node scripts/bump-version.mjs 1.0.3 (or 1.13.0-rc.1 for a release
+ * candidate, 1.13.0-nightly.20261223.1 for a nightly)
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { readdirSync, existsSync } from 'node:fs';
@@ -46,11 +47,12 @@ export function findVersionedManifests(root = REPO_ROOT) {
 }
 
 /**
- * Accepts a semver release, or a numbered alpha, beta or release candidate of
- * it (`1.13.0-rc.1`), the only prerelease tags this repo cuts. Build metadata is
- * not used here.
+ * Accepts the three forms release.yml publishes: a stable version, a release
+ * candidate of it (`1.13.0-rc.1`), or a nightly (`1.13.0-nightly.20261223.1`: the
+ * date, then the build of that day). In semver order a nightly comes before the
+ * candidates of the same version, and those before the stable one.
  */
-const VERSION_PATTERN = /^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$/;
+const VERSION_PATTERN = /^\d+\.\d+\.\d+(-(rc\.\d+|nightly\.\d{8}\.\d+))?$/;
 
 async function main() {
   const next = process.argv[2];
@@ -61,7 +63,7 @@ async function main() {
   }
 
   if (!VERSION_PATTERN.test(next)) {
-    console.error(`Not a release version: ${next}. Expected three dot-separated numbers, for example 1.0.3, or a prerelease such as 1.13.0-rc.1 (alpha, beta or rc).`);
+    console.error(`Not a release version: ${next}. Expected three dot-separated numbers, for example 1.0.3, a release candidate such as 1.13.0-rc.1, or a nightly such as 1.13.0-nightly.20261223.1.`);
     process.exit(1);
   }
 
