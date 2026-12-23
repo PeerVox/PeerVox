@@ -7,7 +7,7 @@ import { useSpaceStore } from '../../stores/spaceStore';
 import { useInstanceUpdateBadge } from '../../hooks/useInstanceUpdateBadge';
 import { useHubUpdateState } from '../../hooks/useHubUpdateState';
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ bottomInset = 'var(--safe-bottom)' }: { bottomInset?: string }) {
   const { t } = useTranslation('mobile');
   const mobileScreen = useUIStore((s) => s.mobileScreen);
   const mobileStack = useUIStore((s) => s.mobileStack);
@@ -92,10 +92,12 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="glass-bubble flex items-center justify-around shrink-0"
+      // iOS can paint below the web viewport with the document background.
+      // Match that surface and keep the divider above the tabs.
+      className="flex shrink-0 items-center justify-around border-t border-border-hard bg-surface-base"
       style={{
-        paddingBottom: 'var(--safe-bottom)',
-        height: 'calc(56px + var(--safe-bottom))',
+        paddingBottom: bottomInset,
+        height: `calc(56px + ${bottomInset})`,
       }}
     >
       {tabs.map((tab) => (

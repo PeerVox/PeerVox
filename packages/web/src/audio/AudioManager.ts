@@ -1,4 +1,3 @@
-import { RnnoiseWorkletNode, loadRnnoise } from '@sapphi-red/web-noise-suppressor';
 import rnnoiseWorkletPath from '@sapphi-red/web-noise-suppressor/rnnoiseWorklet.js?url';
 import rnnoiseWasmPath from '@sapphi-red/web-noise-suppressor/rnnoise.wasm?url';
 import rnnoiseWasmSimdPath from '@sapphi-red/web-noise-suppressor/rnnoise_simd.wasm?url';
@@ -657,6 +656,9 @@ export class AudioManager {
 
     if (enabled && !this.rnnoiseReady) {
       try {
+        // The module extends AudioWorkletNode at import time. Load it here so
+        // browsers without audio worklets can still render the app.
+        const { RnnoiseWorkletNode, loadRnnoise } = await import('@sapphi-red/web-noise-suppressor');
         console.log('[AudioManager] Loading RNNoise worklet...');
         await this.ctx!.audioWorklet.addModule(rnnoiseWorkletPath);
 

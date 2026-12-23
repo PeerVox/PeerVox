@@ -71,10 +71,7 @@ describe('MobileShell: shell height', () => {
     expect(container.firstElementChild).toHaveStyle({ height: 'calc(100*var(--app-dvh))' });
   });
 
-  it('sizes the shell to the large viewport in standalone PWA', () => {
-    // In standalone PWA there is no browser chrome, so `100dvh` resolves to
-    // the small viewport and leaves the shell ~62px short of the screen
-    // bottom; `100lvh` fills the screen.
+  it('fits the standalone app window and reserves the top safe area', () => {
     // jsdom has no matchMedia; install a standalone-matching stub.
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
       matches: true,
@@ -87,7 +84,24 @@ describe('MobileShell: shell height', () => {
       dispatchEvent: vi.fn(),
     }));
     const { container } = render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
-    expect(container.firstElementChild).toHaveStyle({ height: 'calc(100*var(--app-lvh))' });
+    expect(container.firstElementChild).toHaveClass('box-border');
+    expect(container.firstElementChild).toHaveStyle({ height: '100%', paddingTop: 'var(--safe-top)' });
+  });
+
+  it.each([
+    [true, 797, 'max(0px, var(--safe-bottom) - min(var(--safe-top), 47px))'],
+    [true, 844, 'var(--safe-bottom)'],
+    [false, 797, 'var(--safe-bottom)'],
+  ])('accounts for the iPhone app window (standalone: %s, height: %i)', (standalone, height, paddingBottom) => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: standalone }));
+    vi.stubGlobal('screen', { height: 844 });
+    vi.stubGlobal('innerHeight', height);
+    vi.stubGlobal('innerWidth', 390);
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('iPhone');
+
+    render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
+
+    expect(screen.getByRole('navigation')).toHaveStyle({ paddingBottom });
   });
 });
 
