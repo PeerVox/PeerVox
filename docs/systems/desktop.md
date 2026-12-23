@@ -931,7 +931,7 @@ Detection: `typeof window.backspace !== 'undefined'` (see `platform.ts:isElectro
 | `onScreenShareSources(cb)` | listen | M->R | |
 | `selectScreenSource(id, audio?)` | fire | R->M | |
 | `getSystemAudioCapability(usesAppSource?)` | invoke | R->M | Optional (older builds lack it, and builds before the Linux source ignore the argument). `usesAppSource` is `true` from a web client that opens the Linux system-audio source itself. Returns `Promise<'excluded' \| 'included' \| 'unavailable' \| 'unknown'>`; see "System audio and PeerVox's own playback" |
-| `startSystemAudio(scope?)` | invoke | R->M | Optional. Linux: routes every other app's playback into a virtual source. `scope` is `{ kind: 'all' }` or `{ kind: 'apps', apps }` (the audio-source choice); a second start re-links with the new scope. Returns `Promise<{ ok: true, label } \| { ok: false, reason }>`; the renderer opens the device named `label` as a microphone |
+| `startSystemAudio(scope?)` | invoke | R->M | Optional. Linux: routes every other app's playback into a virtual source. `scope` is `{ kind: 'all' }` or `{ kind: 'apps', apps }` (the audio-source choice); a second start re-links with the new scope. Returns `Promise<{ ok: true, label, scope?: 'apps' } \| { ok: false, reason }>`; the renderer opens the device named `label` as a microphone |
 | `stopSystemAudio()` | invoke | R->M | Optional. Unlinks the virtual source; idempotent |
 | `listSystemAudioApps()` | invoke | R->M | Optional. Linux: the apps playing sound right now, for the audio-source picker; null where the source cannot be built |
 | `getInstanceUrl()` | invoke | R->M | Returns `Promise<string \| null>` |
