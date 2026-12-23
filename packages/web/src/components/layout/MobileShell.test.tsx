@@ -60,6 +60,36 @@ it('opens notification settings from the gear on the You tab', async () => {
   expect(await screen.findByRole('switch', { name: 'Show notifications' })).toBeVisible();
 });
 
+describe('MobileShell: shell height', () => {
+  it('sizes the shell to the dynamic viewport in Safari browser', () => {
+    // jsdom has no visualViewport, so the keyboard-open branch never fires
+    // and the shell falls back to the closed-keyboard height. In Safari
+    // browser `100lvh` would extend the shell under the URL bar and bottom
+    // toolbar, hiding the bottom nav; `100dvh` fits the visible region.
+    const { container } = render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
+    expect(container.firstElementChild).toHaveStyle({ height: 'calc(100*var(--app-dvh))' });
+  });
+
+  it('sizes the shell to the large viewport in standalone PWA', () => {
+    // In standalone PWA there is no browser chrome, so `100dvh` resolves to
+    // the small viewport and leaves the shell ~62px short of the screen
+    // bottom; `100lvh` fills the screen.
+    // jsdom has no matchMedia; install a standalone-matching stub.
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      media: '(display-mode: standalone)',
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    });
+    const { container } = render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
+    expect(container.firstElementChild).toHaveStyle({ height: 'calc(100*var(--app-lvh))' });
+  });
+});
+
 describe('MobileShell: backspace screen', () => {
   it('renders the PeerVox page under the mobile header, without the page top bar', () => {
     const renderScreen = mobileScreenMap['peervox'];

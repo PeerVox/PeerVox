@@ -68,9 +68,10 @@ Tailwind variant resolves to `html[data-viewport="desktop"] &`.
 - **Do not use `sm:`/`md:`/`lg:`/`xl:`/`2xl:`.** `platform/viewportTokens.test.ts`
   fails the build on them outside `components/auth/`, which has no JS layout
   branch to disagree with.
-- **Do not use raw `vh`/`vw`/`dvh`/`dvw` or `env()`.** Use `--app-vh`,
-  `--app-dvh`, `--app-vw`, `--safe-top`, `--safe-bottom` and `--keyboard-inset`,
-  which divide by `--interface-scale`. The same test enforces this.
+- **Do not use raw `vh`/`vw`/`dvh`/`dvw`/`lvh` or `env()`.** Use `--app-vh`,
+  `--app-dvh`, `--app-lvh`, `--app-vw`, `--safe-top`, `--safe-bottom` and
+  `--keyboard-inset`, which divide by `--interface-scale`. The same test
+  enforces this.
 
 See `design-system.md` for the coordinate model and the `layoutPixels` /
 `visualPixels` conversion rules.
@@ -89,7 +90,7 @@ The `setIsMobile` function is a no-op if the value hasn't changed (`prev === isM
 ## Architecture Overview
 
 ```
-MobileShell (calc(100*var(--app-dvh)) flex column)
+MobileShell (calc(100*var(--app-lvh)) standalone / calc(100*var(--app-dvh)) Safari flex column)
   +-- MobileScreenStack (flex-1, relative, overflow-hidden)
   |     +-- Root screen (spaces | dms | you) — always rendered, visibility-hidden when covered
   |     +-- Stacked screens (absolute inset-0, bg-surface-base, z-10)
@@ -600,7 +601,7 @@ Several mobile components respect the iOS safe area inset:
 | MobileSpacesScreen add sheet | `paddingBottom: var(--safe-bottom)` |
 | MessageInput | `bottom: calc(var(--safe-bottom) + 6px)` (keyboard closed) / `0px` (keyboard open) — see "Floating Composer" below |
 
-The root `MobileShell` normally uses `height: calc(100 * var(--app-dvh))` (dynamic viewport height, scale-adjusted) to account for mobile browser chrome. **When the iOS soft keyboard is open** (detected via `useVisualViewportInset().keyboardOpen`), the shell switches to `height: ${visualViewport.height}px` so the visible region of the shell is exactly the area above the keyboard. This is the load-bearing mechanism for the floating composer landing flush against the keyboard top — see "Floating Composer" below.
+The root `MobileShell` normally uses `height: calc(100 * var(--app-lvh))` (large viewport height, scale-adjusted) in standalone PWA, where there is no browser chrome, and `height: calc(100 * var(--app-dvh))` (dynamic viewport height) in Safari browser. The split is load-bearing: `100lvh` in Safari would extend the shell under the URL bar and bottom toolbar, hiding the bottom nav behind them, while `100dvh` in standalone resolves to the *small* viewport, leaving the shell ~62px short of the screen bottom and the nav floating above a strip of body background. Standalone is detected by `platform/standalone.ts` (`navigator.standalone` on iOS, `display-mode: standalone` elsewhere). **When the iOS soft keyboard is open** (detected via `useVisualViewportInset().keyboardOpen`), the shell switches to `height: ${visualViewport.height}px` so the visible region of the shell is exactly the area above the keyboard. This is the load-bearing mechanism for the floating composer landing flush against the keyboard top — see "Floating Composer" below.
 
 ---
 
@@ -679,7 +680,7 @@ It returns `{ value, keyboardOpen, height, offsetTop }`:
 
 To cover the case where `vv.resize` fails to fire on iOS PWA (a long-standing standalone-mode bug), the hook **also** listens to `focusin` / `focusout` on `window` for any text-entry element and **polls** `vv.height` at 32 ms intervals for up to 600 ms after the focus change. Polling exits early once the height is stable for two consecutive ticks. This catches the case where iOS silently updates `vv.height` without dispatching a `resize` event — the polling just re-reads the value and re-derives `keyboardOpen`, which then triggers the shell-height update.
 
-When the keyboard is closed, `MobileShell` reverts to `height: calc(100 * var(--app-dvh))` so the shell again extends through the home-indicator safe area, and the composer reverts to `bottom: var(--safe-bottom) + 6 px` so it sits 6 px above the home indicator.
+When the keyboard is closed, `MobileShell` reverts to `height: calc(100 * var(--app-lvh))` in standalone PWA (or `calc(100 * var(--app-dvh))` in Safari browser) so the shell again extends through the home-indicator safe area, and the composer reverts to `bottom: var(--safe-bottom) + 6 px` so it sits 6 px above the home indicator.
 
 #### Viewport meta hint
 

@@ -8,6 +8,7 @@ import { MobileScreenStack } from './MobileScreenStack';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useSwipeGesture } from '../../hooks/useSwipeGesture';
 import { useVisualViewportInset } from '../../hooks/useVisualViewportInset';
+import { isStandalonePWA } from '../../platform/standalone';
 
 import { MobileSpacesScreen } from './MobileSpacesScreen';
 import { MobileDmsScreen } from './MobileDmsScreen';
@@ -153,12 +154,19 @@ export function MobileShell() {
   // so a `position: absolute; bottom: 0` child (the chat composer) lands on
   // the keyboard's top edge — independent of how reliably the
   // `visualViewport.resize` event fires in standalone PWA mode. When the
-  // keyboard is closed we use `100dvh` so the shell extends through the
-  // home-indicator safe area as designed. See `useVisualViewportInset` for
-  // the iOS-PWA-specific fallback (focusin polling) that updates `height`
-  // even when no `resize` event ever lands.
+  // keyboard is closed, the shell fills the whole screen in standalone PWA
+  // (`100lvh`, the large viewport) but only the visible region in Safari
+  // browser (`100dvh`, the dynamic viewport): `lvh` in Safari would extend
+  // the shell under the URL bar and bottom toolbar, hiding the bottom nav
+  // behind them, while `dvh` in standalone would leave the shell ~62px
+  // short of the screen bottom (the small viewport) and the nav floating
+  // above a strip of body background. See `useVisualViewportInset` for the
+  // iOS-PWA-specific fallback (focusin polling) that updates `height` even
+  // when no `resize` event ever lands.
   const { keyboardOpen, height: vvHeight } = useVisualViewportInset();
-  const shellHeight = keyboardOpen && vvHeight !== null ? `${vvHeight}px` : 'calc(100*var(--app-dvh))';
+  const shellHeight = keyboardOpen && vvHeight !== null
+    ? `${vvHeight}px`
+    : isStandalonePWA() ? 'calc(100*var(--app-lvh))' : 'calc(100*var(--app-dvh))';
 
   return (
     <div className="flex flex-col" style={{ height: shellHeight }}>
