@@ -97,4 +97,21 @@ describe('resolveAppIcon', () => {
     expect(resolveAppIcon('missing', undefined, deps())).toBeNull();
     expect(resolveAppIcon(undefined, undefined, deps())).toBeNull();
   });
+
+  it('caches per deps object: a repeat lookup does no filesystem work', () => {
+    let reads = 0;
+    let existsCalls = 0;
+    let readdirCalls = 0;
+    const counting = deps({
+      readFile: (path) => { reads++; return FILES[path] ?? (() => { throw new Error(`ENOENT ${path}`); })(); },
+      exists: (path) => { existsCalls++; return path in FILES; },
+      readdir: (path) => { readdirCalls++; return Object.keys(FILES).filter((f) => f.startsWith(path)).map((f) => f.slice(path.length + 1)); },
+    });
+    expect(resolveAppIcon('firefox', undefined, counting)).not.toBeNull();
+    const afterFirst = { reads, existsCalls, readdirCalls };
+    expect(resolveAppIcon('firefox', undefined, counting)).not.toBeNull();
+    expect(iconNameForBinary('firefox', counting)).toBe('firefox');
+    expect(iconFileForName('firefox', counting)).toBe('/usr/share/icons/breeze/48x48/apps/firefox.png');
+    expect({ reads, existsCalls, readdirCalls }).toEqual(afterFirst);
+  });
 });

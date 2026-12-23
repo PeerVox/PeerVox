@@ -14,6 +14,11 @@ import { join } from 'node:path';
  * rasterized by the browser at display size, so no image processing is
  * needed here. Everything degrades to "no icon" — the picker falls back to
  * the text row.
+ *
+ * Results are cached per `deps` object (the picker refreshes every few
+ * seconds, and re-scanning every `.desktop` file and probing every theme
+ * size for each app on each refresh would be pure waste). Callers that want
+ * the cache to hit must pass the same `deps` object every time.
  */
 
 export interface AppIconDeps {
@@ -35,12 +40,35 @@ const DEFAULT_DATA_DIRS = ['/usr/local/share', '/usr/share'];
 const ICON_SIZES = [48, 64, 96, 128, 256];
 const ICON_EXTENSIONS = ['png', 'svg', 'xpm'];
 
+interface IconCache {
+  /** Binary → icon name, or null when no `.desktop` entry names it. */
+  byBinary: Map<string, string | null>;
+  /** Icon name → icon file, or null when no theme has it. */
+  byName: Map<string, string | null>;
+  /** Resolved data URL (or null) per `binary|iconName` pair. */
+  byPair: Map<string, string | null>;
+}
+
+const iconCaches = new WeakMap<AppIconDeps, IconCache>();
+
+function iconCacheFor(deps: AppIconDeps): IconCache {
+  let cache = iconCaches.get(deps);
+  if (!cache) {
+    cache = { byBinary: new Map(), byName: new Map(), byPair: new Map() };
+    iconCaches.set(deps, cache);
+  }
+  return cache;
+}
+
 /** The `Icon=` value of the first `.desktop` entry whose `Exec=` names `binary`. */
 export function iconNameForBinary(binary: string, deps: AppIconDeps = {}): string | null {
+  const cache = iconCacheFor(deps);
+  if (cache.byBinary.has(binary)) return cache.byBinary.get(binary) ?? null;
   const dataHome = deps.dataHome ?? join(deps.home ?? homedir(), '.local/share');
   const dirs = [...(deps.dataDirs ?? DEFAULT_DATA_DIRS), dataHome];
   const readFile = deps.readFile ?? ((path: string) => readFileSync(path));
   const readdir = deps.readdir ?? ((path: string) => readdirSync(path));
+  let found: string | null = null;
   for (const dir of dirs) {
     let entries: string[];
     try {
@@ -56,11 +84,13 @@ export function iconNameForBinary(binary: string, deps: AppIconDeps = {}): strin
       } catch {
         continue;
       }
-      const icon = desktopIconForBinary(content, binary);
-      if (icon) return icon;
+      found = desktopIconForBinary(content, binary);
+      if (found) break;
     }
+    if (found) break;
   }
-  return null;
+  cache.byBinary.set(binary, found);
+  return found;
 }
 
 function desktopIconForBinary(content: string, binary: string): string | null {
@@ -97,23 +127,30 @@ function execMatchesBinary(exec: string | null, binary: string): boolean {
 
 /** The first icon file for `iconName` in the active theme, or null. */
 export function iconFileForName(iconName: string, deps: AppIconDeps = {}): string | null {
+  const cache = iconCacheFor(deps);
+  if (cache.byName.has(iconName)) return cache.byName.get(iconName) ?? null;
   const dataHome = deps.dataHome ?? join(deps.home ?? homedir(), '.local/share');
   const dirs = [...(deps.dataDirs ?? DEFAULT_DATA_DIRS), dataHome];
   const exists = deps.exists ?? existsSync;
   const themes = [deps.iconTheme, 'hicolor'].filter((theme): theme is string => Boolean(theme));
+  let found: string | null = null;
   for (const theme of themes) {
     for (const dir of dirs) {
       for (const size of ICON_SIZES) {
         for (const ext of ICON_EXTENSIONS) {
           const path = join(dir, 'icons', theme, `${size}x${size}`, 'apps', `${iconName}.${ext}`);
-          if (exists(path)) return path;
+          if (exists(path)) { found = path; break; }
         }
+        if (found) break;
       }
+      if (found) break;
       const scalable = join(dir, 'icons', theme, 'scalable', 'apps', `${iconName}.svg`);
-      if (exists(scalable)) return scalable;
+      if (exists(scalable)) { found = scalable; break; }
     }
+    if (found) break;
   }
-  return null;
+  cache.byName.set(iconName, found);
+  return found;
 }
 
 /**
@@ -122,18 +159,24 @@ export function iconFileForName(iconName: string, deps: AppIconDeps = {}): strin
  * present) is tried before the `.desktop` lookup.
  */
 export function resolveAppIcon(binary: string | undefined, iconName: string | undefined, deps: AppIconDeps = {}): string | null {
+  const cache = iconCacheFor(deps);
+  const key = `${binary ?? ''}|${iconName ?? ''}`;
+  if (cache.byPair.has(key)) return cache.byPair.get(key) ?? null;
   const readFile = deps.readFile ?? ((path: string) => readFileSync(path));
   const candidates = [iconName, binary ? iconNameForBinary(binary, deps) : null].filter((name): name is string => Boolean(name));
+  let resolved: string | null = null;
   for (const name of candidates) {
     const file = iconFileForName(name, deps);
     if (!file) continue;
     try {
       const data = readFile(file);
       const mime = file.endsWith('.svg') ? 'image/svg+xml' : file.endsWith('.xpm') ? 'image/x-xpixmap' : 'image/png';
-      return `data:${mime};base64,${data.toString('base64')}`;
+      resolved = `data:${mime};base64,${data.toString('base64')}`;
+      break;
     } catch {
       continue;
     }
   }
-  return null;
+  cache.byPair.set(key, resolved);
+  return resolved;
 }

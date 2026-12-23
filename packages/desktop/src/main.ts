@@ -683,12 +683,17 @@ const systemAudio = createSystemAudioController({
   getPids: () => app.getAppMetrics().map((metric) => metric.pid),
   executablePath: process.execPath,
   isSandboxed,
-  resolveIcon: (binary, iconName) => resolveAppIcon(binary, iconName, {
-    dataHome: process.env.XDG_DATA_HOME,
-    dataDirs: process.env.XDG_DATA_DIRS?.split(':').filter(Boolean),
-    home: process.env.HOME,
-    iconTheme: process.env.XDG_ICON_THEME,
-  }),
+  // One deps object for the app's lifetime: resolveAppIcon caches per deps
+  // object, and the picker refreshes every few seconds.
+  resolveIcon: (() => {
+    const deps = {
+      dataHome: process.env.XDG_DATA_HOME,
+      dataDirs: process.env.XDG_DATA_DIRS?.split(':').filter(Boolean),
+      home: process.env.HOME,
+      iconTheme: process.env.XDG_ICON_THEME,
+    };
+    return (binary: string | undefined, iconName: string | undefined) => resolveAppIcon(binary, iconName, deps);
+  })(),
   log: (message, ...args) => console.warn('[Main:SystemAudio]', message, ...args),
 });
 /** Last enumeration, so a preselected id resolves to its DesktopCapturerSource without a second scan. */
