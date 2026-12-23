@@ -392,6 +392,16 @@ truncated file yields "nothing dismissed" rather than throwing at startup.
 | Periodic check | Every 4 hours |
 | Manual check | `check-for-updates` IPC from renderer |
 
+Every check, the recovery window's included, goes through `checkForUpdates()` in `updateCheck.ts`.
+
+| Installed build | Offered |
+|---|---|
+| Stable | The next stable version |
+| Release candidate | The next candidate, or the stable version as soon as it replaces the candidate |
+| Nightly | The next nightly only |
+
+electron-updater alone would keep a candidate on candidates forever: outside `alpha` and `beta` it only follows builds of the same kind. For a candidate, the check first reads `releases/latest` on GitHub and turns `allowPrerelease` off when that stable version is the newer one. If GitHub cannot be read, the app keeps following candidates.
+
 ### Event flow (main -> renderer)
 
 | Event | IPC Channel | Payload | Condition |
@@ -856,7 +866,7 @@ All handlers registered in `main.ts:registerIpcHandlers()`.
 | `maximize-window` | R->M | — | Toggle maximize/unmaximize |
 | `close-window` | R->M | — | Close (hides to tray) |
 | `install-update` | R->M | — | `quitAndInstall()` on auto-capable builds, otherwise opens the releases page. 4s watchdog flips the status to `failed` if the app is still running |
-| `check-for-updates` | R->M | — | `autoUpdater.checkForUpdates()` |
+| `check-for-updates` | R->M | — | `checkForUpdates()` in `updateCheck.ts` |
 | `dismiss-update` | R->M | `{ version }` | Persists the dismissal and re-pushes the snapshot |
 | `open-release-page` | R->M | — | `shell.openExternal(RELEASES_URL)` |
 | `screen-share-selected` | R->M | `sourceId, shareAudio?` | Safety net (actual handler is `ipcMain.once` in display media flow) |
