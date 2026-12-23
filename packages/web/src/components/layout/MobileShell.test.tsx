@@ -27,6 +27,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   __resetHomeInstanceInfoForTests();
   useAuthStore.setState({ user: null });
   useUIStore.setState({ mobileScreen: 'spaces', mobileStack: [] });
@@ -75,7 +76,7 @@ describe('MobileShell: shell height', () => {
     // the small viewport and leaves the shell ~62px short of the screen
     // bottom; `100lvh` fills the screen.
     // jsdom has no matchMedia; install a standalone-matching stub.
-    window.matchMedia = vi.fn().mockReturnValue({
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
       matches: true,
       media: '(display-mode: standalone)',
       onchange: null,
@@ -84,7 +85,7 @@ describe('MobileShell: shell height', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
-    });
+    }));
     const { container } = render(<MemoryRouter initialEntries={['/channels/@me']}><MobileShell /></MemoryRouter>);
     expect(container.firstElementChild).toHaveStyle({ height: 'calc(100*var(--app-lvh))' });
   });

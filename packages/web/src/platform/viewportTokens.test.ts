@@ -4,14 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const rawViewport = /(?:\d+(?:\.\d+)?d?v[hw]\b|\benv\s*\()/i;
+const rawViewport = /(?:\d+(?:\.\d+)?[dl]?v[hw]\b|\benv\s*\()/i;
 const rawBreakpoint = /(?<![\w-])(?:sm|md|lg|xl|2xl):/;
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
     entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)]);
 }
 
-it.each(['100vh', '100vw', '100dvh', '100dvw', 'env(safe-area-inset-bottom)'])(
+it.each(['100vh', '100vw', '100dvh', '100dvw', '100lvh', '100lvw', 'env(safe-area-inset-bottom)'])(
   'detects raw viewport length %s', value => expect(rawViewport.test(value)).toBe(true),
 );
 it.each(['sm:block', 'md:flex', 'lg:grid', 'xl:grid-cols-3', '2xl:block', 'hover:md:block'])(
