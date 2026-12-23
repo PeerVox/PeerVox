@@ -9,9 +9,9 @@ name: CI
 on:
   pull_request:
   push:
-    # `dev` is the RC branch where features land and RC bumps are pushed
-    # directly; `main` only receives releases promoted from `dev`.
-    branches: [main, dev]
+    # Features land on `dev`, `rc` receives it to cut release candidates, and
+    # `main` receives `rc` to cut stable releases. See docs/systems/deployment.md.
+    branches: [main, rc, dev]
   workflow_call:
 
 permissions:

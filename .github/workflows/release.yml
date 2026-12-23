@@ -5,14 +5,15 @@ name: Release
 # before the full CI has passed on the tagged commit.
 #
 # A prerelease tag (v1.13.0-rc.1) goes through the same jobs and never moves the
-# `latest` image tag.
+# `latest` image tag. It is only accepted on a commit of `rc`, and a stable tag on
+# a commit of `main`: tag rules on GitHub can limit who tags, not where.
 
 on:
   push:
     tags:
       - 'v*'
   # Republish the container image alone, without cutting a release. The desktop
-  # jobs only run for a tag push.
+  # jobs only run for a tag push. Admins only, from `main`, `rc` or a tag.
   workflow_dispatch:
     inputs:
       tag:
@@ -28,9 +29,39 @@ jobs:
   # under two different version numbers. The test suite already keeps every
   # manifest of the workspace on the same version, so the root one is enough.
   version:
-    name: Tag matches the version
+    name: Tag matches the version and branch
     runs-on: ubuntu-latest
     steps:
+      # Reads the branch through the API: the checkout below holds one commit and
+      # no history. A tagged commit that the branch contains is "behind" its tip,
+      # or "identical" to it.
+      - name: Check where the release comes from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fail() { echo "::error::$1 Nothing was published."; exit 1; }
+
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            case "$GITHUB_REF" in
+              refs/heads/main | refs/heads/rc | refs/tags/v*) ;;
+              *) fail "The image is only published from main, rc or a version tag, not from $GITHUB_REF_NAME." ;;
+            esac
+            role="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_TRIGGERING_ACTOR/permission" --jq .role_name)"
+            [ "$role" = admin ] || fail "Only an admin can publish the image by hand."
+            exit 0
+          fi
+
+          case "$GITHUB_REF_NAME" in
+            *-*) branch=rc ;;
+            *) branch=main ;;
+          esac
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$branch...$GITHUB_SHA" --jq .status)" \
+            || fail "Could not compare $GITHUB_REF_NAME with $branch. Does the branch exist?"
+          case "$status" in
+            behind | identical) echo "$GITHUB_REF_NAME is on $branch." ;;
+            *) fail "$GITHUB_REF_NAME must point to a commit of $branch." ;;
+          esac
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

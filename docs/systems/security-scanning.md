@@ -231,7 +231,8 @@ Two cases from the first pass are worth keeping in mind:
 - `permissions:` is `contents: read` at workflow level; a job that writes says why.
 - The published image carries an SBOM and SLSA provenance.
 - Nothing is published before `ci.yml` has passed on the tagged commit, nor when the
-  tag differs from the version in `package.json`.
+  tag differs from the version in `package.json`, nor when the tagged commit is not on
+  the right branch: `rc` for a release candidate, `main` for a stable version.
 - The macOS build runs on a self-hosted runner labelled `peervox-mac`. Only
   `release.yml` may use that label: a pull request workflow using it would run a
   contributor's code on that machine.
@@ -241,8 +242,18 @@ Two cases from the first pass are worth keeping in mind:
 These are settings, not code, so nothing here keeps them honest. Check them after a
 transfer, a rename or a new repository.
 
-- [ ] Branch protection on `main` and `dev`: require the **Build & test** check, block
-      force-push and deletion.
+- [ ] Rulesets, five of them. Rules that apply to everyone and rules an admin may bypass
+      are kept apart, because a bypass covers a whole ruleset:
+  - `dev: pull request and green CI`: a pull request, the **Build & test** check, no
+    force-push, no deletion. No bypass.
+  - `dev: one approval`: admins may bypass it, on a pull request only.
+  - `main and rc: pull request and green CI`: the same as `dev`, with merge commits only,
+    so the promoted history stays shared between the branches. No bypass.
+  - `main and rc: admin only`: only admins create or update these branches.
+  - `tags: admin only`: only admins create, move or delete a tag, so nobody else can
+    publish a new release.
+- [ ] Write access still allows editing an existing release and running a workflow from
+      a branch, including on the self-hosted runner. Give it to trusted people only.
 - [ ] Private vulnerability reporting, which `SECURITY.md` and the issue form link to.
 - [ ] Dependabot alerts.
 - [ ] Secret scanning and push protection.
