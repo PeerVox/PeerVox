@@ -46,6 +46,7 @@ import { getUpdateCapability, isSandboxed } from './updateCapability';
 import { ownAudioInSystemAudio } from './systemAudioCapability';
 import { createSystemAudioController, withSystemAudioSource, type PatchBayModule } from './systemAudio';
 import { loadDismissedVersion, setDismissedVersion } from './updateDismissal';
+import { checkForUpdates } from './updateCheck';
 import { purgeUpdaterCache } from './updaterCache';
 import {
   UpdateStatusStore,
@@ -856,7 +857,7 @@ function registerIpcHandlers(): void {
     if (getUpdateCapability() === 'external') return;
     try {
       const { autoUpdater } = require('electron-updater');
-      autoUpdater.checkForUpdates().catch(() => {});
+      checkForUpdates(autoUpdater).catch(() => {});
     } catch {
       // Auto-updater not available
     }
@@ -1278,13 +1279,13 @@ function initAutoUpdater(): void {
     // Initial check with 10s delay (existing behavior)
     setTimeout(() => {
       updateConfirmed = false;
-      autoUpdater.checkForUpdates().catch(() => {});
+      checkForUpdates(autoUpdater).catch(() => {});
     }, 10_000);
 
     // Periodic check every 4 hours (existing behavior)
     setInterval(() => {
       updateConfirmed = false;
-      autoUpdater.checkForUpdates().catch(() => {});
+      checkForUpdates(autoUpdater).catch(() => {});
     }, 4 * 60 * 60 * 1000);
   } catch {
     // Auto-updater unavailable — recovery surface still functions, just

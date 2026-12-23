@@ -3,6 +3,7 @@ import type { BrowserWindow, MenuItemConstructorOptions } from 'electron';
 import type { AppUpdater } from 'electron-updater';
 import path from 'path';
 import { loadInstanceUrl, clearInstanceUrl, getPickerPath } from './instanceUrl';
+import { checkForUpdates } from './updateCheck';
 import { RELEASES_URL } from './updateStatus';
 import { getDesktopLanguage, translateDesktop, type DesktopLanguage } from './l10n';
 
@@ -481,7 +482,9 @@ export function handleRecoveryAction(action: RecoveryAction): void {
     case 'check-update': {
       if (recoveryStore.get().updateState === 'external') return;
       recoveryStore.update({ updateState: 'checking', lastCheckResult: null });
-      autoUpdaterRef?.checkForUpdates().catch(() => { /* check-phase errors stay silent */ });
+      if (autoUpdaterRef) {
+        checkForUpdates(autoUpdaterRef).catch(() => { /* check-phase errors stay silent */ });
+      }
       return;
     }
     case 'install-update': {
