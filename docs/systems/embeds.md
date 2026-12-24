@@ -215,7 +215,7 @@ Outbound fetches use `safeFetch()` (`ssrf.ts`), which follows redirects **manual
 3. **Content-Type detection** — if response is `image/*`, `video/*`, or `audio/*`, returns early with `contentType` field set (no HTML parsing)
 4. **Size guard** — rejects responses with `Content-Length > 512KB`
 5. **Stream-read with hard limit** — reads body via `ReadableStream`, stops at 512KB even for chunked (unknown-length) responses
-6. **HTML parsing** via `readHtmlMetadata()`: one htmlparser2 pass, no tree built
+6. **HTML parsing** via `readHtmlMetadata()`: one htmlparser2 pass, no tree built, stopping at 512 nested elements so a hostile page cannot hold the event loop
 
 ### Metadata Extraction
 
