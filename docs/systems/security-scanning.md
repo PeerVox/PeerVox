@@ -232,7 +232,8 @@ Two cases from the first pass are worth keeping in mind:
 - The published image carries an SBOM and SLSA provenance.
 - Nothing is published before `ci.yml` has passed on the tagged commit, nor when the
   tag differs from the version in `package.json`, nor when the tagged commit is not on
-  the right branch: `rc` for a release candidate, `main` for a stable version.
+  the right branch: `dev` for a nightly, `rc` for a release candidate, `main` for a stable
+  version.
 - The macOS build runs on a self-hosted runner labelled `peervox-mac`. Only
   `release.yml` may use that label: a pull request workflow using it would run a
   contributor's code on that machine.
@@ -252,7 +253,9 @@ transfer, a rename or a new repository.
   - `main and rc: admin only`: only admins create or update these branches.
   - `tags: admin only`: only admins create, move or delete a tag, so nobody else can
     publish a new release.
-- [ ] Write access still allows editing an existing release and running a workflow from
+- [ ] Immutable releases: once published, the assets and the tag of a release are locked.
+      A bad one can be deleted, but its version number cannot be used again.
+- [ ] Write access still allows editing the notes of a release and running a workflow from
       a branch, including on the self-hosted runner. Give it to trusted people only.
 - [ ] Private vulnerability reporting, which `SECURITY.md` and the issue form link to.
 - [ ] Dependabot alerts.

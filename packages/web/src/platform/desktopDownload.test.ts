@@ -319,6 +319,13 @@ describe('buildDesktopDownloads', () => {
     expect(links.primary?.url).toBe(`${RELEASES_URL}/download/v1.13.0-rc.1/PeerVox-1.13.0-rc.1-linux-x86_64.AppImage`);
   });
 
+  it('names the assets of a nightly', () => {
+    const links = buildDesktopDownloads('1.13.0-nightly.20261223.1', platform('linux', 'x64'));
+    expect(links.primary?.url).toBe(
+      `${RELEASES_URL}/download/v1.13.0-nightly.20261223.1/PeerVox-1.13.0-nightly.20261223.1-linux-x86_64.AppImage`
+    );
+  });
+
   it('points every link at the releases page for a version that is not major.minor.patch', () => {
     const links = buildDesktopDownloads('0.0.0-dev', platform('linux', 'x64'));
     expect(links.primary?.url).toBe(RELEASES_URL);
