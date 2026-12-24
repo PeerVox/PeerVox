@@ -1,7 +1,9 @@
 # Desktop Security (Electron Hardening)
 
 Source files:
-- `packages/desktop/src/main.ts` — `BrowserWindow` webPreferences, `will-navigate` deny handler, `setWindowOpenHandler`
+- `packages/desktop/src/main.ts` — `BrowserWindow` webPreferences, `will-navigate` deny handler, `setWindowOpenHandler`, secure-token IPC handlers
+- `packages/desktop/src/secureTokenStore.ts` — the `safeStorage` token vault (unit-tested)
+- `packages/web/src/platform/secureTokens.ts` — the renderer's half of the token-vault contract (unit-tested)
 - `packages/desktop/src/navigationPolicy.ts` — pure `will-navigate` allow/deny decision logic (unit-tested)
 - `packages/desktop/scripts/afterPack.js` — native-module cleanup, then Electron fuse-flipping, then (on macOS) ad-hoc signing, in that order (electron-builder's single `afterPack` hook)
 - `packages/desktop/scripts/macSign.js` — macOS ad-hoc `codesign` fallback, called last from `afterPack.js`; stands aside when a real signing identity is configured
@@ -77,6 +79,14 @@ None of these ever reach the `will-navigate` handler, so the deny handler adds n
 Anything else is denied (`event.preventDefault()`) and logged as a warning in the main process's console.
 
 `setWindowOpenHandler` (`main.ts:454-470`) is unrelated and unchanged by this — it governs `window.open()`/new-window requests (used for `/join/*` deep-link interception and external-link handling), not same-window top-level navigation.
+
+## Token storage — `safeStorage` vault, not `localStorage`
+
+Session tokens (the home JWT and the per-instance cached tokens, `peervox_token` (formerly `backspace_token`) / `backspace_instances_<userId>`) used to be written to the renderer's `localStorage`. In a browser that is origin-partitioned; in Electron `localStorage` is a plaintext LevelDB under `userData`, readable by any process that can read the profile and by any script running in the page.
+
+They now live in the main process, in `userData/secure-tokens.json` as base64 ciphertext from Electron's `safeStorage` — the macOS Keychain, Windows DPAPI, or the Linux keyring (libsecret/kwallet) — via `secureTokenStore.ts`. The plaintext never touches disk. The renderer reaches the vault only through `secure-token-get/set/delete/available` IPC handlers (main-window senders only; keys and values validated, values capped at 16 KiB), keeps decrypted tokens in an in-memory cache, and hydrates the home token before first render (`main.tsx` → `hydrateSecureTokens`). The first secure read of a key migrates a plaintext `localStorage` copy into the vault and purges it, only after the vault confirms the write, so an upgrade removes the old storage on first use.
+
+When the OS offers no encryption (a Linux session without a keyring), the vault writes nothing and the renderer keeps tokens in memory for the session only — there is deliberately no plaintext fallback. Browsers keep using `localStorage`, which is the best a web page can do.
 
 ## Screen-source enumeration
 

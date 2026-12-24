@@ -13,6 +13,7 @@ import { useTransferStore } from '../../stores/transferStore';
 import { waitForTransferAttachment } from '../../utils/waitForTransfer';
 import { SourceCodeLink } from '../ui/SourceCodeLink';
 import { describeError } from '../../i18n/errors';
+import { HOME_TOKEN_KEY, setSecureToken } from '../../platform/secureTokens';
 
 // Single-source regex for extracting a bare invite token from a pasted full URL.
 // Token format: 22 chars base64url ([A-Za-z0-9_-]).
@@ -354,8 +355,8 @@ export function RegisterPage() {
         return urlInviteToken ?? undefined;
       })();
 
-      // Step 1: Register via API — store token in localStorage for API auth,
-      // but NOT in Zustand yet so AuthRedirect doesn't fire prematurely
+      // Step 1: Register via API — store token in the secure token store
+      // for API auth, but NOT in Zustand yet so AuthRedirect doesn't fire prematurely
       const response = await api.auth.register({
         username: username.trim(),
         password,
@@ -363,7 +364,7 @@ export function RegisterPage() {
         avatarColor: ac,
         ...(tokenForRegister ? { inviteToken: tokenForRegister } : {}),
       });
-      localStorage.setItem('backspace_token', response.token);
+      await setSecureToken(HOME_TOKEN_KEY, response.token);
 
       // Step 2: Upload avatar while still on the register page
       let finalUser = response.user;

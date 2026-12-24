@@ -91,6 +91,7 @@ import type {
   ReattachResponse,
 } from '@backspace/shared';
 import { MESSAGE_PAGING_AFTER, MESSAGE_PAGING_HEADER } from '@backspace/shared';
+import { deleteSecureToken, getSecureTokenSync, HOME_TOKEN_KEY } from '../platform/secureTokens';
 
 export type { FederationPeer, FederationOrphanedAccount, FederationResetEvent, FederationResetEventsResponse, ApprovalRequest, PeeringSubscription, PeeringNotification };
 
@@ -1075,7 +1076,7 @@ export class PeerVoxApiClient {
 }
 
 function handleUnauthorized(): void {
-  localStorage.removeItem('backspace_token');
+  void deleteSecureToken(HOME_TOKEN_KEY);
   if (
     !window.location.pathname.startsWith('/login') &&
     !window.location.pathname.startsWith('/register')
@@ -1086,7 +1087,7 @@ function handleUnauthorized(): void {
 
 export const api = new PeerVoxApiClient(
   '/api',
-  () => localStorage.getItem('backspace_token'),
+  () => getSecureTokenSync(HOME_TOKEN_KEY),
   handleUnauthorized,
 );
 

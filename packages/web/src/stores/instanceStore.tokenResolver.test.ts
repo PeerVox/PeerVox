@@ -36,8 +36,13 @@ describe('home-origin token resolver', () => {
   // token resolver must too — otherwise transferStore.startUpload throws
   // "not authenticated" and the avatar upload silently fails.
   it('returns localStorage token for empty origin when authStore.token is null', () => {
-    localStorage.setItem('backspace_token', 'register-window-jwt');
+    localStorage.setItem('peervox_token', 'register-window-jwt');
     expect(getTokenForOrigin('')).toBe('register-window-jwt');
+  });
+
+  it('falls back to the pre-rename backspace_token key until it is migrated', () => {
+    localStorage.setItem('backspace_token', 'legacy-jwt');
+    expect(getTokenForOrigin('')).toBe('legacy-jwt');
   });
 
   it('returns null for empty origin when localStorage has no token', () => {

@@ -227,7 +227,7 @@ no ambient credential to ride on:
 
 - No cookies. There is no cookie plugin, no `setCookie`, no session middleware. Every occurrence of the word "cookie" under `packages/server/src` is either `youtube-nocookie.com` or a comment explaining this posture.
 - No HTTP authentication.
-- Auth is a bearer token read from `localStorage` (`packages/web/src/stores/authStore.ts:42`) and attached explicitly by our own client (`packages/web/src/api/client.ts:348`). No `fetch` in the web package sets a `credentials` mode.
+- Auth is a bearer token read from the secure token store (`packages/web/src/platform/secureTokens.ts`: `localStorage` in a browser, the `safeStorage` vault in the desktop app) and attached explicitly by our own client (`packages/web/src/api/client.ts`). No `fetch` in the web package sets a `credentials` mode.
 
 A cross-origin page cannot obtain that token and the browser will not attach it
 for the page. So restricting `Access-Control-Allow-Origin` would buy nothing and

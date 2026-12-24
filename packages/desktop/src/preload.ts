@@ -113,6 +113,13 @@ contextBridge.exposeInMainWorld('backspace', {
     ipcRenderer.send('screen-share-audio-preference', shareAudio);
   },
 
+  // Secure token storage (main-process safeStorage vault; see
+  // secureTokenStore.ts). The renderer keeps decrypted tokens in memory only.
+  getSecureToken: (key: string) => ipcRenderer.invoke('secure-token-get', key),
+  setSecureToken: (key: string, value: string) => ipcRenderer.invoke('secure-token-set', key, value),
+  deleteSecureToken: (key: string) => ipcRenderer.invoke('secure-token-delete', key),
+  isSecureTokenStorageAvailable: () => ipcRenderer.invoke('secure-token-available'),
+
   // Instance URL management
   getInstanceUrl: () => ipcRenderer.invoke('get-instance-url'),
   setInstanceUrl: (url: string) => ipcRenderer.invoke('set-instance-url', url),

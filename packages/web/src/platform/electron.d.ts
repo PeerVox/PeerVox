@@ -157,6 +157,14 @@ interface PeerVoxElectronAPI {
   >;
   stopSystemAudio?: () => Promise<void>;
 
+  // Secure token storage: the main process encrypts with the OS keychain
+  // (Electron safeStorage). Optional: older desktop builds lack it, and the
+  // renderer then keeps tokens in memory only. See platform/secureTokens.ts.
+  getSecureToken?: (key: string) => Promise<string | null>;
+  setSecureToken?: (key: string, value: string) => Promise<boolean>;
+  deleteSecureToken?: (key: string) => Promise<boolean>;
+  isSecureTokenStorageAvailable?: () => Promise<boolean>;
+
   // Instance URL management
   getInstanceUrl: () => Promise<string | null>;
   setInstanceUrl: (url: string) => Promise<void>;

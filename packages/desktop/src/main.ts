@@ -82,6 +82,12 @@ import {
 import { getDesktopLanguage, isDesktopLanguage, saveStoredLanguage, translateDesktop } from './l10n';
 import { BADGE_OVERLAY_SIZE, badgeOverlayBitmap, sanitizeBadgeCount, shouldFlashForBadge } from './badgeOverlay';
 import { buildNativeContextMenuTemplate } from './nativeContextMenu';
+import {
+  deleteSecureToken,
+  getSecureToken,
+  isSecureStorageAvailable,
+  setSecureToken,
+} from './secureTokenStore';
 
 // Override Electron's package.json-derived app name so userData lives at
 // "<appData>/PeerVox" instead of leaking the monorepo's package name. Must run
@@ -718,6 +724,10 @@ function takePendingScreenSelection(): PendingScreenSelection | null {
   return isPendingSelectionFresh(pending, Date.now()) ? pending : null;
 }
 
+function isMainWindowSender(event: Electron.IpcMainInvokeEvent): boolean {
+  return mainWindow !== null && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents;
+}
+
 function registerIpcHandlers(): void {
   ipcMain.on('show-notification', (event, data: { title: string; body: string; options?: { channelId?: string; spaceId?: string; userId?: string } }) => {
     if (event.sender !== mainWindow?.webContents) return;
@@ -780,7 +790,20 @@ function registerIpcHandlers(): void {
     }
   });
 
-  // Instance URL management
+  // Secure token vault. Only the main window may read or write tokens, and
+  // the vault validates keys/values itself, so these handlers are a narrow
+  // key-value store over encrypted values, not a general IPC escape hatch.
+  ipcMain.handle('secure-token-get', (event, key: unknown) =>
+    isMainWindowSender(event) ? getSecureToken(key) : null,
+  );
+  ipcMain.handle('secure-token-set', (event, key: unknown, value: unknown) =>
+    isMainWindowSender(event) ? setSecureToken(key, value) : false,
+  );
+  ipcMain.handle('secure-token-delete', (event, key: unknown) =>
+    isMainWindowSender(event) ? deleteSecureToken(key) : false,
+  );
+  ipcMain.handle('secure-token-available', () => isSecureStorageAvailable());
+
   ipcMain.handle('get-instance-url', () => loadInstanceUrl());
 
   ipcMain.handle('set-instance-url', (_event, url: string) => {
