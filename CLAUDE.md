@@ -34,6 +34,16 @@ You are the Lead Developer of PeerVox, an open-source (AGPL-3.0), self-hosted Di
 
 ---
 
+## Pull Requests
+
+- **Always open a pull request as a draft** (`gh pr create --draft`), with `.github/PULL_REQUEST_TEMPLATE.md` filled in.
+- **Never mark it ready yourself** (`gh pr ready`, or creating it without `--draft`). The author does that, once every line of "Tested by hand" that applies is ticked.
+- **Tick only what was really done.** Unit tests, mocks, a typecheck or a green CI do not count as running the app. CI only runs on Linux and never launches the desktop app.
+- **Before opening it, give the author the list of manual tests still to do**: the commands to run, the steps to follow, and each OS that applies. Repeat in the pull request what is not tested yet.
+- **Desktop changes are tested in the packaged app on macOS, Windows and Linux.** That means `packages/desktop`, the preload bridge, and web code that behaves differently in the desktop app. If an OS cannot be tested, the pull request stays in draft and names it.
+
+---
+
 ## Documentation Rule
 
 **Update CLAUDE.md subsystem docs** (`docs/systems/*.md`) when your implementation changes:
