@@ -23,6 +23,7 @@ import { revokePushOnSignOut } from '../platform/webPush';
 import { homeHostOf, homeIdentityOf, isMine, ownRowAt, selfIdentityOf, type IdentityFields, type SelfIdentity } from '../utils/identity';
 import { myChosenStatus, statusAuthority, type OwnStatusReport } from '../utils/selfStatus';
 import i18n from '../i18n';
+import { deleteSecureToken, getSecureTokenSync, HOME_TOKEN_KEY, setSecureToken } from '../platform/secureTokens';
 
 interface AuthState {
   token: string | null;
@@ -216,7 +217,9 @@ export function selectMyChosenStatus(state: Pick<AuthState, 'user' | 'trueHomeSt
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  token: localStorage.getItem('backspace_token'),
+  // Null in the desktop app until main.tsx hydrates the vault and sets it;
+  // in a browser this reads localStorage as before.
+  token: getSecureTokenSync(HOME_TOKEN_KEY),
   user: null,
   trueHomeStatus: null,
   myRowIds: new Map(),
@@ -225,7 +228,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   initSession: (token: string, user: User) => {
     resetUserStores();
-    localStorage.setItem('backspace_token', token);
+    void setSecureToken(HOME_TOKEN_KEY, token);
     set({ token, user, trueHomeStatus: seedTrueHomeStatus(user), myRowIds: new Map(), isLoading: false });
     useInstanceStore.getState().autoConnectAll().catch(() => {});
   },
@@ -255,7 +258,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: () => {
     // Before the token goes: the unregister requests need this session's credentials.
     revokePushOnSignOut();
-    localStorage.removeItem('backspace_token');
+    void deleteSecureToken(HOME_TOKEN_KEY);
     resetUserStores();
     cancelKeptStatusExpiry();
     set({ token: null, user: null, trueHomeStatus: null, myRowIds: new Map() });
@@ -274,7 +277,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // Auto-connect to remote instances (fire-and-forget)
       useInstanceStore.getState().autoConnectAll().catch(() => {});
     } catch {
-      localStorage.removeItem('backspace_token');
+      void deleteSecureToken(HOME_TOKEN_KEY);
       cancelKeptStatusExpiry();
       set({ token: null, user: null, trueHomeStatus: null, myRowIds: new Map(), isLoading: false });
     }
@@ -311,8 +314,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // is nothing to propagate (client-federation.md §1).
     const response = await api.users.changePassword({ currentPassword, newPassword });
 
-    // Update token in state and localStorage
-    localStorage.setItem('backspace_token', response.token);
+    // Update token in state and the secure token store
+    void setSecureToken(HOME_TOKEN_KEY, response.token);
     set({ token: response.token });
   },
 
@@ -324,7 +327,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await api.users.deleteAccount({ password, username });
 
     // Clear all state
-    localStorage.removeItem('backspace_token');
+    void deleteSecureToken(HOME_TOKEN_KEY);
     resetUserStores();
     cancelKeptStatusExpiry();
     set({ token: null, user: null, trueHomeStatus: null, myRowIds: new Map() });

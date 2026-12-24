@@ -6,6 +6,8 @@ import { startPendingMessageOrchestrator } from './stores/pendingMessageRehydrat
 import i18n, { initI18n } from './i18n';
 import './styles/globals.css';
 import { initializeInterfaceScale } from './platform/interfaceScale';
+import { hydrateSecureTokens } from './platform/secureTokens';
+import { useAuthStore } from './stores/authStore';
 import { waitForEmojiShortcodeNames } from './utils/emojiShortcodes';
 
 const stopInterfaceScale = initializeInterfaceScale();
@@ -144,4 +146,11 @@ function render(): void {
 const i18nReady = initI18n()
   .catch((err) => { console.error('[i18n] Failed to initialise, rendering in English:', err); });
 const EMOJI_NAMES_MAX_WAIT_MS = 1000;
-Promise.all([i18nReady, waitForEmojiShortcodeNames(EMOJI_NAMES_MAX_WAIT_MS)]).finally(render);
+// Hydrate the secure token store before first render: in the desktop app
+// the home token lives in the main-process vault, not localStorage, so
+// authStore starts null and takes the hydrated value here.
+Promise.all([i18nReady, waitForEmojiShortcodeNames(EMOJI_NAMES_MAX_WAIT_MS), hydrateSecureTokens()])
+  .then(([, , homeToken]) => {
+    if (homeToken) useAuthStore.setState({ token: homeToken });
+  })
+  .finally(render);
