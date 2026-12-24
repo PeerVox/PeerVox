@@ -125,12 +125,16 @@ dismissal is still the right call for this alert, because the alert is about tai
 flow and not about rebinding, but the residual is real and is recorded in the
 function comment at the call site as well as here.
 
-**#217 `js/clear-text-storage-of-sensitive-data`, `packages/web/src/stores/authStore.ts:116`,
-dismissed as won't fix.** The session token is in `localStorage` deliberately. That
-choice is the premise the instance CORS posture and the security-header split rest
-on, and it is written up with its cost in `docs/systems/web-security.md`. Moving the
-token is a decision for that document and a change to how the origin is trusted, not
-a defect in this line.
+**#217 `js/clear-text-storage-of-sensitive-data`, `packages/web/src/platform/secureTokens.ts:198`
+(originally `packages/web/src/stores/authStore.ts:116`), dismissed as won't fix.**
+The session token is in `localStorage` deliberately in the browser. That choice is
+the premise the instance CORS posture and the security-header split rest on, and
+it is written up with its cost in `docs/systems/web-security.md`. The desktop
+app no longer uses it: since the `safeStorage` vault (desktop-security.md,
+"Token storage") the Electron build encrypts tokens in the main process and
+only the browser fallback writes `localStorage`, which is origin-partitioned.
+Moving the browser token is a decision for that document and a change to how
+the origin is trusted, not a defect in this line.
 
 **#130 `js/shell-command-injection-from-environment`, `packages/server/src/utils/backup.ts:50`,
 dismissed as won't fix.** The call is
