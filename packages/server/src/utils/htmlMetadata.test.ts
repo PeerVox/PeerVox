@@ -42,8 +42,22 @@ describe('readHtmlMetadata', () => {
     expect(readHtmlMetadata('')).toEqual({ meta: new Map(), title: '' });
   });
 
-  it('handles a deeply nested page', () => {
-    const { title } = readHtmlMetadata(`${'<div>'.repeat(100_000)}<title>Deep</title>`);
+  it('reads a page nested as deep as the limit', () => {
+    const { title } = readHtmlMetadata(`${'<div>'.repeat(511)}<title>Deep</title>`);
     expect(title).toBe('Deep');
+  });
+
+  it('stops at the depth limit and keeps what it read before', () => {
+    // Without the limit, this page holds the event loop for seconds.
+    const { meta, title } = readHtmlMetadata(
+      `<title>Top</title><meta property="og:title" content="ok">${'<b>'.repeat(170_000)}<meta name="late" content="no">`,
+    );
+    expect(title).toBe('Top');
+    expect([...meta]).toEqual([['og:title', 'ok']]);
+  });
+
+  it('does not count closed, void or implicitly closed elements as nesting', () => {
+    const body = '<div><br><img src="a"><p>one<p>two</div><ul><li>a<li>b</ul>'.repeat(2_000);
+    expect(readHtmlMetadata(`${body}<title>End</title>`).title).toBe('End');
   });
 });

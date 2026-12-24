@@ -9,11 +9,20 @@ export interface HtmlMetadata {
 }
 
 /**
- * Reads the `<meta>` tags and the title out of `html` in one pass.
+ * How many elements may be open at once before the rest of the page is ignored.
+ * The parser moves its whole stack of open elements for each new one, so its
+ * time grows with the square of the depth: without a limit, a 512 KB page of
+ * unclosed tags holds the event loop for seconds. The tags a preview needs sit
+ * in the head, a few levels deep, and browsers cap nesting at 512 as well.
+ */
+const MAX_DEPTH = 512;
+
+/**
+ * Reads the `<meta>` tags and the title out of `html` in one pass, up to the
+ * first element nested deeper than `MAX_DEPTH`.
  *
  * The input is untrusted and may be cut mid-tag by the caller's byte limit. No
- * tree is built: memory stays proportional to the tags kept, however deeply
- * nested the page is, and the parser accepts malformed markup without throwing.
+ * tree is built, and the parser accepts malformed markup without throwing.
  */
 export function readHtmlMetadata(html: string): HtmlMetadata {
   const meta = new Map<string, string>();
@@ -21,9 +30,15 @@ export function readHtmlMetadata(html: string): HtmlMetadata {
   let titleSeen = false;
   let inTitle = false;
   let svgDepth = 0;
+  let depth = 0;
 
   const parser = new Parser({
     onopentag(name, attributes) {
+      depth += 1;
+      if (depth > MAX_DEPTH) {
+        parser.pause();
+        return;
+      }
       if (name === 'svg') {
         svgDepth += 1;
       } else if (name === 'title' && svgDepth === 0 && !titleSeen) {
@@ -42,6 +57,7 @@ export function readHtmlMetadata(html: string): HtmlMetadata {
       if (inTitle) title += text;
     },
     onclosetag(name) {
+      depth -= 1;
       if (name === 'svg') svgDepth = Math.max(0, svgDepth - 1);
       else if (name === 'title') inTitle = false;
     },
