@@ -12,7 +12,7 @@ import type { ContextMenuItem } from '../../stores/contextMenuStore';
 import { TileGrid } from './TileGrid';
 import { VoiceStage } from './VoiceStage';
 import { MembersStrip, fullscreenChromeFadeClass } from './MembersStrip';
-import { moveTile, orderTiles, resolveStagedKeys, swapTileOrder, swapTiles } from '../../utils/tileArrangement';
+import { moveTile, orderTiles, resolveStagedKeys, swapTileOrder, swapTiles, toggleStagedTile } from '../../utils/tileArrangement';
 import { toggleStreamFullscreen } from '../../utils/voiceActions';
 import { MAC_FULLSCREEN_CORNER_TOP, useMacFullscreenInset } from '../../hooks/useMacFullscreenInset';
 import { NOTHING_HIDDEN, isHiddenOwnTile } from '../../utils/ownView';
@@ -42,10 +42,11 @@ interface VoiceGridProps {
 }
 
 /**
- * How long a single click on a fullscreen-capable focused stream waits
- * before returning to the grid. That click may be the first half of a
- * double-click toggling fullscreen; acting on it at once would flash the grid
- * before the second click lands. Clicks elsewhere are never delayed.
+ * How long a single click on a fullscreen-capable stream waits when it would
+ * move that stream away: returning to the grid from the focused view, or
+ * resizing it on the stage. That click may be the first half of a double-click
+ * toggling fullscreen; acting on it at once would flash the other layout before
+ * the second click lands. Clicks elsewhere are never delayed.
  */
 export const FOCUSED_STREAM_CLICK_DELAY_MS = 300;
 
@@ -80,38 +81,43 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
   const watchingStreams = useVoiceStore((s) => s.watchingStreams);
   const [stripHidden, setStripHidden] = useState(fullscreen);
 
-  // Delayed "return to grid" from a click on a fullscreen-capable focused
-  // stream (see FOCUSED_STREAM_CLICK_DELAY_MS).
-  const pendingUnfocusRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Set when a fullscreen button press opened the current click sequence. The
-  // second click of a double-click on that button usually lands on the tile
-  // (the button moves when the layout changes) and must not toggle back.
-  const buttonOpenedSequenceRef = useRef(false);
+  const layout = useVoiceStore((s) => (arrangeable ? s.voiceLayout : 'grid'));
+  // On a stage layout clicks pick the large tiles, so one tile on its own is
+  // only ever a fullscreen view.
+  const canFocus = layout === 'grid' || fullscreen;
 
-  const cancelPendingUnfocus = useCallback(() => {
-    if (pendingUnfocusRef.current !== null) {
-      clearTimeout(pendingUnfocusRef.current);
-      pendingUnfocusRef.current = null;
+  // Delayed single click on a fullscreen-capable stream (see
+  // FOCUSED_STREAM_CLICK_DELAY_MS).
+  const pendingClickRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set when the current click sequence must not end in a fullscreen toggle: it
+  // was opened by the fullscreen button, or by a click that moved the tiles.
+  // Its second click then lands on whatever took the first one's place.
+  const ignoreDoubleClickRef = useRef(false);
+
+  const cancelPendingClick = useCallback(() => {
+    if (pendingClickRef.current !== null) {
+      clearTimeout(pendingClickRef.current);
+      pendingClickRef.current = null;
     }
   }, []);
 
-  // A pending return to the grid belongs to the tile it was scheduled on: a
-  // focus change (Grid button, strip click, stream ended) or unmount drops it.
-  useEffect(() => cancelPendingUnfocus, [focusedParticipantId, cancelPendingUnfocus]);
+  // A pending click belongs to the view it was made in: a focus change (Grid
+  // button, strip click, stream ended), a layout change or unmount drops it.
+  useEffect(() => cancelPendingClick, [focusedParticipantId, layout, cancelPendingClick]);
 
   /**
    * True when this click is the second click of a double-click that should
    * toggle fullscreen. The browser counts clicks in `detail` (1, 2, 3...),
    * across re-renders as long as the pointer stays put, which is what lets
    * the second click land on the focused view the first click just opened.
-   * A first click clears the button flag: a new sequence has started.
+   * A first click clears the ignore flag: a new sequence has started.
    */
   const isFullscreenDoubleClick = (e: React.MouseEvent): boolean => {
     if (e.detail <= 1) {
-      buttonOpenedSequenceRef.current = false;
+      ignoreDoubleClickRef.current = false;
       return false;
     }
-    return e.detail === 2 && !buttonOpenedSequenceRef.current;
+    return e.detail === 2 && !ignoreDoubleClickRef.current;
   };
 
   const handleFullscreenButton = (e: React.MouseEvent<HTMLButtonElement>, tileKey: string) => {
@@ -123,8 +129,8 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
     // Mouse presses (detail 1) release focus so `focus-within` does not pin
     // the fullscreen chrome open; keyboard activation (detail 0) keeps it.
     if (e.detail === 1) e.currentTarget.blur();
-    buttonOpenedSequenceRef.current = e.detail === 1;
-    cancelPendingUnfocus();
+    ignoreDoubleClickRef.current = e.detail === 1;
+    cancelPendingClick();
     toggleStreamFullscreen(tileKey);
   };
 
@@ -142,19 +148,19 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
       return;
     }
     if (isFullscreenDoubleClick(e)) {
-      cancelPendingUnfocus();
+      cancelPendingClick();
       toggleStreamFullscreen(tile.key);
       return;
     }
     // Third and later clicks, or the second click after a button press.
     if (e.detail > 1) {
-      cancelPendingUnfocus();
+      cancelPendingClick();
       return;
     }
-    cancelPendingUnfocus();
+    cancelPendingClick();
     const tileKey = tile.key;
-    pendingUnfocusRef.current = setTimeout(() => {
-      pendingUnfocusRef.current = null;
+    pendingClickRef.current = setTimeout(() => {
+      pendingClickRef.current = null;
       if (useVoiceStore.getState().focusedParticipantId === tileKey) {
         setFocusedParticipant(null);
       }
@@ -163,7 +169,6 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
 
   const ownViewHidden = useVoiceStore((s) => (applyOwnView ? s.ownViewHidden : NOTHING_HIDDEN));
 
-  const layout = useVoiceStore((s) => (arrangeable ? s.voiceLayout : 'grid'));
   const { tileOrder, stagedTiles } = useVoiceStore((s) => s.tileArrangement);
   const setTileArrangement = useVoiceStore((s) => s.setTileArrangement);
 
@@ -171,7 +176,10 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
     const shown = deriveGridTiles(participants).filter((tile) => !isHiddenOwnTile(tile, ownViewHidden));
     return arrangeable ? orderTiles(shown, tileOrder) : shown;
   }, [participants, ownViewHidden, arrangeable, tileOrder]);
-  const focusedTile = useMemo(() => findFocusedTile(tiles, focusedParticipantId), [tiles, focusedParticipantId]);
+  const focusedTile = useMemo(
+    () => (canFocus ? findFocusedTile(tiles, focusedParticipantId) : null),
+    [canFocus, tiles, focusedParticipantId],
+  );
   const shouldCollectStreamStats = tiles.some((tile) =>
     tile.kind === 'stream'
     && (tile.participant.isLocal || watchingStreams.has(tile.participant.userId)),
@@ -180,7 +188,42 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
   // each tile multiplied full PeerConnection scans by the number of streams.
   const streamStats = useTrackStats(shouldCollectStreamStats);
 
+  // Read by the delayed click, which can outlive the render it was made in.
+  const tilesRef = useRef(tiles);
+  useEffect(() => {
+    tilesRef.current = tiles;
+  }, [tiles]);
+
+  const toggleStaged = (tileKey: string) => {
+    const { stagedTiles: current } = useVoiceStore.getState().tileArrangement;
+    setTileArrangement({ stagedTiles: toggleStagedTile(tilesRef.current, current, tileKey) });
+  };
+
+  /** A click on a tile of a stage layout, large or in the strip. */
+  const handleStagedTileClick = (e: React.MouseEvent, tile: GridTile, isLarge: boolean) => {
+    if (isLarge && streamFullscreen && canFullscreenStream(tile, watchingStreams)) {
+      const isDoubleClick = isFullscreenDoubleClick(e);
+      cancelPendingClick();
+      if (isDoubleClick) {
+        toggleStreamFullscreen(tile.key);
+      } else if (e.detail <= 1) {
+        pendingClickRef.current = setTimeout(() => {
+          pendingClickRef.current = null;
+          toggleStaged(tile.key);
+        }, FOCUSED_STREAM_CLICK_DELAY_MS);
+      }
+      return;
+    }
+    // The first click moved the tiles: a further one of the same sequence was
+    // not aimed at the tile it lands on.
+    if (e.detail > 1) return;
+    cancelPendingClick();
+    ignoreDoubleClickRef.current = true;
+    toggleStaged(tile.key);
+  };
+
   const handleDropOnTile = (dragged: string, target: string) => {
+    cancelPendingClick();
     if (layout !== 'grid' && !focusedTile) {
       setTileArrangement(swapTiles(tiles, stagedTiles, dragged, target));
       return;
@@ -192,6 +235,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
   };
 
   const handleDropOnZone = (dragged: string, zone: TileZone) => {
+    cancelPendingClick();
     setTileArrangement(moveTile(tiles, stagedTiles, dragged, zone));
   };
 
@@ -208,6 +252,11 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
   useEffect(() => {
     setStripHidden(fullscreen);
   }, [focusedParticipantId, fullscreen]);
+
+  // Leaving fullscreen on a stage layout leaves the focused view with it.
+  useEffect(() => {
+    if (!canFocus && focusedParticipantId) setFocusedParticipant(null);
+  }, [canFocus, focusedParticipantId, setFocusedParticipant]);
 
   // Keep the stored focus on a tile that can be shown:
   // - a participant's own key that now resolves to the stream tile standing
@@ -316,8 +365,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
 
   /**
    * On the stage, a button inside a tile ("Watch Stream") only does its own
-   * job. Focusing the tile as well, as the grid does, would leave the stage
-   * the user is filling with several streams.
+   * job. The grid also focuses the tile; here that would resize it.
    */
   const isStageButtonPress = (e: React.MouseEvent) =>
     stagedKeys !== null && e.target instanceof Element && e.target.closest('button') !== null;
@@ -329,7 +377,9 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
         key={tile.key}
         {...drag.tileProps(tile.key)}
         onClick={(e) => {
-          if (!isStageButtonPress(e)) handleGridTileClick(e, tile);
+          if (isStageButtonPress(e)) return;
+          if (stagedKeys) handleStagedTileClick(e, tile, true);
+          else handleGridTileClick(e, tile);
         }}
         className={`relative group/tile cursor-pointer transition-opacity ${dragClass(tile, 'hover:opacity-90')}`}
       >
@@ -365,7 +415,9 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
           key={tile.key}
           {...drag.tileProps(tile.key)}
           onClick={(e) => {
-            if (!isStageButtonPress(e)) setFocusedParticipant(tile.key);
+            if (isStageButtonPress(e)) return;
+            if (stagedKeys) handleStagedTileClick(e, tile, false);
+            else setFocusedParticipant(tile.key);
           }}
           className={`${sizeClassName} cursor-pointer transition-opacity ${dragClass(tile, 'hover:opacity-80')}`}
         >
@@ -390,7 +442,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = t
           {...drag.tileProps(focusedTile.key)}
           className={`flex-1 min-h-0 cursor-pointer relative ${fullscreen ? 'p-0 bg-black' : 'p-2'} ${dragClass(focusedTile, '')}`}
           onClick={(e) => handleFocusedTileClick(e, focusedTile)}
-          title={fullscreen ? undefined : t(returnsToGrid ? 'voice:grid.returnToGridHint' : 'voice:layout.returnToStageHint')}
+          title={fullscreen ? undefined : t('voice:grid.returnToGridHint')}
         >
           {renderTile(focusedTile, {
             large: true,

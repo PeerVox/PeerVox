@@ -812,6 +812,75 @@ describe('VoiceGrid tile arrangement', () => {
   });
 });
 
+describe('VoiceGrid clicks on a stage layout', () => {
+  const three = everyone.slice(0, 3);
+  const tileOf = (name: string) => screen.getByText(name, { selector: 'span.truncate' });
+  const large = () => shownIn(screen.getByTestId('voice-stage'));
+  const stream = { ...participant('bob', false), isScreenSharing: true, screenTrack: liveTrack(), lkScreenTrack: { attach: vi.fn(), detach: vi.fn() } };
+
+  beforeEach(() => {
+    useVoiceStore.setState({ focusedParticipantId: null, voiceLayout: 'stage-side', watchingStreams: new Set(['bob']) });
+    useUIStore.setState({ voiceFullscreen: false });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('makes two tiles large, with the strip where the layout puts it', () => {
+    render(<VoiceGrid participants={three} arrangeable streamFullscreen />);
+    expect(screen.queryByTestId('members-strip')).not.toBeInTheDocument();
+
+    fireEvent.click(tileOf('ada'), { detail: 1 });
+    expect(large()).toEqual(['ada']);
+    expect(screen.getByTestId('members-strip').className).toContain('flex-col');
+
+    fireEvent.click(tileOf('cat'), { detail: 1 });
+    expect(large()).toEqual(['ada', 'cat']);
+    expect(shownIn(screen.getByTestId('members-strip'))).toEqual(['bob']);
+
+    fireEvent.click(tileOf('ada'), { detail: 1 });
+    expect(large()).toEqual(['cat']);
+    expect(useVoiceStore.getState().focusedParticipantId).toBeNull();
+  });
+
+  it('ignores the second click of a double-click, which lands on another tile', () => {
+    render(<VoiceGrid participants={three} arrangeable streamFullscreen />);
+    fireEvent.click(tileOf('ada'), { detail: 1 });
+    fireEvent.click(tileOf('bob'), { detail: 2 });
+    expect(large()).toEqual(['ada']);
+  });
+
+  it('waits for a possible double-click on a large stream before moving it', () => {
+    vi.useFakeTimers();
+    render(<VoiceGrid participants={[three[0], stream, three[2]]} arrangeable streamFullscreen />);
+    fireEvent.click(tileOf('bob'), { detail: 1 });
+    expect(large()).toEqual(['ada', 'bob', 'cat']);
+    act(() => { vi.advanceTimersByTime(FOCUSED_STREAM_CLICK_DELAY_MS); });
+    expect(large()).toEqual(['bob']);
+  });
+
+  it('takes a stream fullscreen on a double-click, and lands back on the stage', () => {
+    vi.useFakeTimers();
+    const participants = [three[0], stream, three[2]];
+    const { rerender } = render(<VoiceGrid participants={participants} arrangeable streamFullscreen />);
+    // One handler toggles both stores; the host passes `fullscreen` in the same render.
+    act(() => {
+      fireEvent.click(tileOf('bob'), { detail: 1 });
+      fireEvent.click(tileOf('bob'), { detail: 2 });
+      expect(useUIStore.getState().voiceFullscreen).toBe(true);
+      expect(useVoiceStore.getState().focusedParticipantId).toBe('bob:stream');
+      rerender(<VoiceGrid participants={participants} arrangeable streamFullscreen fullscreen />);
+    });
+    act(() => { vi.advanceTimersByTime(FOCUSED_STREAM_CLICK_DELAY_MS * 2); });
+    expect(within(screen.getByTestId('focused-tile-container')).getByText('bob')).toBeInTheDocument();
+
+    rerender(<VoiceGrid participants={participants} arrangeable streamFullscreen />);
+    expect(large()).toEqual(['ada', 'bob', 'cat']);
+    expect(useVoiceStore.getState().focusedParticipantId).toBeNull();
+  });
+});
+
 describe('VoiceLayoutButton', () => {
   it('switches layout and leaves the focused view, which would hide the change', async () => {
     render(<VoiceLayoutButton />);

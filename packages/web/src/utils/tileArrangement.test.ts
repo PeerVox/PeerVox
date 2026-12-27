@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GridTile, ParticipantInfo } from '../hooks/useLiveKit';
-import { moveTile, orderTiles, resolveStagedKeys, swapTiles } from './tileArrangement';
+import { moveTile, orderTiles, resolveStagedKeys, swapTiles, toggleStagedTile } from './tileArrangement';
 
 function user(identity: string, withCamera = false): GridTile {
   return {
@@ -69,6 +69,42 @@ describe('resolveStagedKeys', () => {
   it('keeps the spot of a sharer whose share ended', () => {
     expect(resolveStagedKeys([user('ada'), user('bob')], ['bob:stream'])).toEqual(new Set(['bob']));
     expect(resolveStagedKeys([user('ada'), user('bob'), stream('bob')], ['bob:stream'])).toEqual(new Set(['bob:stream']));
+  });
+});
+
+describe('toggleStagedTile', () => {
+  const four = [user('ada'), user('bob'), user('cat'), user('dan')];
+  const three = four.slice(0, 3);
+
+  it('keeps the first tile picked large alone, however many the default stage holds', () => {
+    expect(toggleStagedTile(three, null, 'bob')).toEqual(['bob']);
+    expect(toggleStagedTile(four, null, 'bob')).toEqual(['bob']);
+  });
+
+  it('adds a tile of the strip to the large ones', () => {
+    expect(toggleStagedTile(three, ['bob'], 'cat')).toEqual(['bob', 'cat']);
+    expect(toggleStagedTile(four, null, 'dan')).toEqual(['ada', 'bob', 'cat', 'dan']);
+  });
+
+  it('sends a large tile back to the strip', () => {
+    expect(toggleStagedTile(three, ['bob', 'cat'], 'bob')).toEqual(['cat']);
+  });
+
+  it('keeps one tile large once all of them are', () => {
+    expect(toggleStagedTile(three, ['ada', 'bob', 'cat'], 'cat')).toEqual(['cat']);
+  });
+
+  it('brings the default stage back from the last large tile', () => {
+    expect(toggleStagedTile(three, ['bob'], 'bob')).toBeNull();
+  });
+
+  it('starts over once every picked tile has left', () => {
+    expect(toggleStagedTile(three, ['gone'], 'bob')).toEqual(['bob']);
+  });
+
+  it('changes nothing for a tile on its own or one that has left', () => {
+    expect(toggleStagedTile([user('ada')], null, 'ada')).toBeNull();
+    expect(toggleStagedTile(three, ['bob'], 'gone')).toEqual(['bob']);
   });
 });
 
