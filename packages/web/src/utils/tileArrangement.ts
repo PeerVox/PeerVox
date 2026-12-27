@@ -60,6 +60,22 @@ function defaultStagePriority(tile: GridTile): number {
 }
 
 /**
+ * The tiles of the user's own pick that are still here. Null when there is no
+ * pick to follow: they never made one, or all of it has left the call.
+ */
+function resolvePick(tiles: GridTile[], stagedTiles: string[] | null): string[] | null {
+  if (stagedTiles === null) return null;
+  const picked = new Set(stagedTiles);
+  const present = new Set(tiles.map((tile) => tile.key));
+  const staged = tiles.filter((tile) => {
+    if (picked.has(tile.key)) return true;
+    const counterpart = counterpartKey(tile);
+    return picked.has(counterpart) && !present.has(counterpart);
+  });
+  return staged.length > 0 || stagedTiles.length === 0 ? staged.map((tile) => tile.key) : null;
+}
+
+/**
  * Which of `tiles` (in display order) are on the stage.
  *
  * Until the user picks, or once every tile they picked has left the call, it is
@@ -69,18 +85,8 @@ function defaultStagePriority(tile: GridTile): number {
  * a sharer who stops sharing keeps their spot.
  */
 export function resolveStagedKeys(tiles: GridTile[], stagedTiles: string[] | null): Set<string> {
-  if (stagedTiles !== null) {
-    const picked = new Set(stagedTiles);
-    const present = new Set(tiles.map((tile) => tile.key));
-    const staged = tiles.filter((tile) => {
-      if (picked.has(tile.key)) return true;
-      const counterpart = counterpartKey(tile);
-      return picked.has(counterpart) && !present.has(counterpart);
-    });
-    if (staged.length > 0 || stagedTiles.length === 0) {
-      return new Set(staged.map((tile) => tile.key));
-    }
-  }
+  const pick = resolvePick(tiles, stagedTiles);
+  if (pick !== null) return new Set(pick);
   return new Set(
     [...tiles]
       .sort((a, b) => defaultStagePriority(a) - defaultStagePriority(b))
@@ -102,6 +108,25 @@ export function swapTiles(tiles: GridTile[], stagedTiles: string[] | null, a: st
     tileOrder: swapTileOrder(tiles, a, b),
     stagedTiles: [...staged].map((key) => (staged.has(a) !== staged.has(b) ? trade(key) : key)),
   };
+}
+
+/**
+ * `stagedTiles` after a click on a tile of a stage layout. No tile changes
+ * place in the order, so a second click undoes the first.
+ *
+ * - From the strip, the tile joins those already large.
+ * - On the stage, it goes back to the strip; the last large tile brings the
+ *   default stage back rather than leaving an empty one.
+ * - While the user has picked nothing, or every tile is large, there is nothing
+ *   to send one tile back beside: the tile is kept large alone.
+ */
+export function toggleStagedTile(tiles: GridTile[], stagedTiles: string[] | null, key: string): string[] | null {
+  if (tiles.length < 2 || !tiles.some((tile) => tile.key === key)) return stagedTiles;
+  const staged = resolveStagedKeys(tiles, stagedTiles);
+  if (!staged.has(key)) return [...staged, key];
+  if (resolvePick(tiles, stagedTiles) === null || staged.size === tiles.length) return [key];
+  staged.delete(key);
+  return staged.size > 0 ? [...staged] : null;
 }
 
 /** Puts a tile on the stage or back in the strip, after the tiles already there. */

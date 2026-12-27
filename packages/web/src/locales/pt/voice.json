@@ -49,8 +49,7 @@
     "moveToStage": "Mostrar em tamanho grande",
     "moveToStrip": "Mover para a faixa",
     "emptyStage": "Arraste um bloco para cá para mostrá-lo em tamanho grande",
-    "backToStage": "Voltar à visualização em palco",
-    "returnToStageHint": "Clique para voltar à visualização em palco"
+    "backToStage": "Voltar à visualização em palco"
   },
   "connectionInfo": {
     "title": "Informações da conexão",

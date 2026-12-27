@@ -679,7 +679,13 @@ On desktop the user picks how the tiles are laid out (`VoiceLayoutButton`, in th
 | `stage-side` | The same with the strip on the right |
 | `grid` | Every tile the same size (`TileGrid`) |
 
-Clicking a tile still focuses it (`focusedParticipantId`), which covers whichever layout is chosen; leaving the focused view returns to it. On a stage layout a button inside a tile ("Watch Stream") does not focus the tile, so several streams can be watched side by side. The focused view keeps its strip at the bottom in every layout.
+**Clicks.** In the grid, clicking a tile focuses it (`focusedParticipantId`): one large tile, its strip at the bottom. On a stage layout a click picks the large tiles instead (`toggleStagedTile`):
+
+- a tile in the strip joins the ones already large;
+- a large tile goes back to the strip; the last one brings the default stage back;
+- while the user has picked nothing, or every tile is large, the clicked tile is kept large alone and the others go to the strip.
+
+A button inside a tile ("Watch Stream") only does its own job there. The focused view exists on a stage layout only in fullscreen (corner button or double-click on a stream), and `VoiceGrid` clears the focus on the way out. A single click on a large stream that can go fullscreen waits `FOCUSED_STREAM_CLICK_DELAY_MS`, as it does in the focused view, so that a double-click does not resize it first.
 
 **State.** `voiceLayout` is persisted. `tileArrangement` (`tileOrder`, `stagedTiles`) is not: tile keys are built on LiveKit identities and only mean something inside one room, so it is cleared wherever `focusedParticipantId` is, and when the channel or DM call changes. `utils/tileArrangement.ts` holds the rules, as pure functions over the derived tiles:
 
