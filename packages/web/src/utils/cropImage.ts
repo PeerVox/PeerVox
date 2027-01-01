@@ -1,4 +1,4 @@
-export interface PixelCrop {
+interface PixelCrop {
   x: number;
   y: number;
   width: number;

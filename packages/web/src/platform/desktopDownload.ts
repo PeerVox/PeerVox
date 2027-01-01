@@ -28,7 +28,7 @@ export interface DesktopDownload {
   url: string;
 }
 
-export interface DesktopDownloadLinks {
+interface DesktopDownloadLinks {
   primary: DesktopDownload | null;
   /**
    * Every remaining build: the detected platform's own builds first, then the

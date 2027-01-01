@@ -30,7 +30,7 @@ function mentionScanner(): RegExp {
 
 export type MassMentionKeyword = 'everyone' | 'here';
 
-export type MentionPart =
+type MentionPart =
   | { kind: 'text'; text: string }
   | { kind: 'user'; userId: string; token: string }
   | { kind: 'role'; roleId: string; token: string }
@@ -62,14 +62,14 @@ export function splitMentions(content: string): MentionPart[] {
   return parts;
 }
 
-export interface ParsedMentions {
+interface ParsedMentions {
   userIds: Set<string>;
   roleIds: Set<string>;
   /** `@everyone` or `@here` outside code. */
   everyone: boolean;
 }
 
-export function parseMentions(content: string | null | undefined): ParsedMentions {
+function parseMentions(content: string | null | undefined): ParsedMentions {
   const result: ParsedMentions = { userIds: new Set(), roleIds: new Set(), everyone: false };
   if (!content) return result;
   for (const part of splitMentions(content)) {

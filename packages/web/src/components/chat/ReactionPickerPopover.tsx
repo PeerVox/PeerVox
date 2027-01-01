@@ -6,7 +6,7 @@ import { PickerEscapeScope } from './pickerEscape';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { layoutPixels, layoutRect } from '../../platform/interfaceScale';
 
-export interface ReactionPickerPopoverProps {
+interface ReactionPickerPopoverProps {
   anchorEl: HTMLElement | null;
   onEmojiSelect: (emoji: { native: string }) => void;
   onClose: () => void;

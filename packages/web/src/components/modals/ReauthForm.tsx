@@ -18,7 +18,7 @@ function firstEditableField(surface: HTMLElement | null): HTMLInputElement | nul
   return surface?.querySelector<HTMLInputElement>('input:not([disabled]):not([readonly])') ?? null;
 }
 
-export interface ReauthFormProps {
+interface ReauthFormProps {
   /** The instance whose session expired. */
   origin: string;
   /**

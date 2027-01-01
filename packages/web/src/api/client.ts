@@ -92,7 +92,7 @@ import type {
 } from '@backspace/shared';
 import { MESSAGE_PAGING_AFTER, MESSAGE_PAGING_HEADER } from '@backspace/shared';
 
-export type { FederationPeer, FederationOrphanedAccount, FederationResetEvent, FederationResetEventsResponse, ApprovalRequest, PeeringSubscription, PeeringNotification };
+export type { FederationPeer, FederationOrphanedAccount, FederationResetEvent, ApprovalRequest };
 
 /**
  * Reply of the username availability check. `reason` is the server's
@@ -107,7 +107,7 @@ export type DmMemberTarget =
   | { userId: string }
   | { homeUserId: string; homeInstance: string };
 
-export interface CheckUsernameResponse {
+interface CheckUsernameResponse {
   available: boolean;
   reason?: string;
   code?: ErrorCode;
@@ -115,7 +115,7 @@ export interface CheckUsernameResponse {
 }
 
 /** A pin or unpin's answer: the message's pin after it, and the channel's newest pin. */
-export interface PinChangeResponse {
+interface PinChangeResponse {
   messageId: string;
   pinnedAt: number | null;
   lastPinAt: number | null;
@@ -126,7 +126,7 @@ export interface PinChangeResponse {
  * server ignored the cursor (it predates forward paging): `messages` is then
  * the newest page, not the page after the cursor.
  */
-export interface HistoryPageAfter<T> {
+interface HistoryPageAfter<T> {
   messages: T[];
   forward: boolean;
 }
@@ -137,7 +137,7 @@ export interface HistoryPageAfter<T> {
  * edits"); the server answers 409 `overrides_conflict` when the row has
  * changed since. A server from before the check ignores it.
  */
-export interface OverrideWriteBody {
+interface OverrideWriteBody {
   targetType: string;
   targetId: string;
   allow: string;

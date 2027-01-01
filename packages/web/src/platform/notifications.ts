@@ -32,7 +32,7 @@ export function sendNotification(title: string, body: string, options?: Notifica
   }
 }
 
-export type TestNotificationResult = 'shown' | 'not-allowed' | 'failed';
+type TestNotificationResult = 'shown' | 'not-allowed' | 'failed';
 
 /**
  * Raise a notification now, whatever the focus, to check this device shows

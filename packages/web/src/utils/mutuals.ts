@@ -16,7 +16,7 @@ export interface MutualSpace {
   _instanceOrigin: string;
 }
 
-export interface FederatedMutuals {
+interface FederatedMutuals {
   mutualFriends: TaggedMutualFriend[];
   mutualSpaces: MutualSpace[];
 }

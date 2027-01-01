@@ -53,7 +53,7 @@ export function UserProfilePopout({ user: propUser, origin, onClose, anchor, pla
   // copy from another instance; the cache surfaces their home's view. The
   // row's identity fields and `origin` stay what every request below uses.
   const user = useCanonicalUserView(propUser, origin);
-  const { baseName, domain } = parseFederatedUsername(user.username);
+  const { baseName } = parseFederatedUsername(user.username);
   const displayName = user.displayName ?? baseName;
   const shownStatus = useShownStatus(user, origin, user.status);
   const self = useSelfIdentity();

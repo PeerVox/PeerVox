@@ -1490,7 +1490,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
  * it was deleted or hidden. Space channel ids and DM channel ids never
  * overlap, so the answer comes from the data alone, never from the URL.
  */
-export type ChannelKind = 'space' | 'dm' | 'unknown';
+type ChannelKind = 'space' | 'dm' | 'unknown';
 
 function channelKindIn(
   state: Pick<SpaceState, 'spaceChannelIndex' | 'dmChannels' | 'dmAlternatives'>,
@@ -1657,9 +1657,6 @@ export function dmCopyOnOrigin(channelId: string, origin: string): DmChannel | n
 export {
   setApiForOriginResolver,
   getApiForOrigin,
-  setOriginFromHostnameResolver,
-  setTokenForOriginResolver,
-  getTokenForOrigin,
 } from '../utils/crossStoreResolvers';
 
 /**
@@ -1667,7 +1664,7 @@ export {
  * '' = browsing instance (native users, or true home not yet connected).
  * 'https://...' = connected remote that is the user's true home.
  */
-export function getLayoutHomeOrigin(): string {
+function getLayoutHomeOrigin(): string {
   const user = useAuthStore.getState().user;
   if (!user?.homeInstance) return '';
   return resolveOriginFromHostname(user.homeInstance);

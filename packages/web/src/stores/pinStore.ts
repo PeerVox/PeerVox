@@ -20,7 +20,7 @@ import type { MessageWithUser, PinState } from '@backspace/shared';
  * - `openChannelId`: the channel whose pinned messages panel is open.
  */
 
-export type PinList =
+type PinList =
   | { status: 'loading'; messages: MessageWithUser[] }
   | { status: 'loaded'; messages: MessageWithUser[]; stale: boolean }
   | { status: 'failed'; messages: MessageWithUser[] };

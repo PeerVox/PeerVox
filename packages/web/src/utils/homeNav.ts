@@ -11,7 +11,7 @@
  * channel is open, and with a channel open none of the three is selected.
  */
 
-export type HomeNavItem = 'friends' | 'explore' | 'peervox';
+type HomeNavItem = 'friends' | 'explore' | 'peervox';
 
 export function activeHomeNavItem(pathname: string, currentChannelId: string | null): HomeNavItem | null {
   if (pathname === '/explore') return 'explore';

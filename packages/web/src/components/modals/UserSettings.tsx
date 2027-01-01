@@ -61,7 +61,7 @@ function tabVisible(tab: UserSettingsTab, isAdmin: boolean): boolean {
   return USER_SETTINGS_TABS.find((entry) => entry.id === tab)?.group !== 'admin' || isAdmin;
 }
 
-export function SidebarSubLinks() {
+function SidebarSubLinks() {
   const ctx = useSettingsSectionsContext();
   if (!ctx || ctx.sections.length === 0) return null;
 

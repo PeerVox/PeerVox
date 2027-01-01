@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AvatarColor, SpaceVisibility } from '@backspace/shared';
 
-export interface VisibilityOption {
+interface VisibilityOption {
   value: SpaceVisibility;
   label: string;
   desc: string;

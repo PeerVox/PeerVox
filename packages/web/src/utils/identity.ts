@@ -112,7 +112,7 @@ export interface IdentityFields {
  * id there. `host` is kept as the row or origin named it, for request payloads;
  * compare hosts only through {@link userKey} (or {@link homeHostOf}).
  */
-export interface HomeIdentity {
+interface HomeIdentity {
   host: string;
   userId: string;
 }
@@ -293,7 +293,7 @@ export function ownRowAt<T extends IdentityFields>(session: T, origin: string, r
 // ─── Applying a user_updated row ─────────────────────────────────────────────
 
 /** The fields of a user row that describe the person rather than the row. */
-export type ProfileFields = Pick<User, 'displayName' | 'avatar' | 'banner' | 'accentColor' | 'avatarColor' | 'bio' | 'customStatus' | 'status'>;
+type ProfileFields = Pick<User, 'displayName' | 'avatar' | 'banner' | 'accentColor' | 'avatarColor' | 'bio' | 'customStatus' | 'status'>;
 
 /** The profile fields of `user`, for a row of the same person that is not `user` itself. */
 export function profileFieldsOf(user: ProfileFields): ProfileFields {

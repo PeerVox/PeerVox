@@ -4,6 +4,7 @@ import { Track } from 'livekit-client';
 import { useVoiceStore } from '../../../stores/voiceStore';
 import { getActiveRoom } from '../../../hooks/useLiveKit';
 import { isElectron, getElectronAPI } from '../../../platform/platform';
+import { DropdownItem } from './_shared/SettingsPickerPrimitives';
 
 /**
  * Permission state machine for the Video section.
@@ -624,37 +625,6 @@ export function VideoSection() {
         )}
       </div>
     </div>
-  );
-}
-
-interface DropdownItemProps {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}
-
-function DropdownItem({ label, active, onClick }: DropdownItemProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-full px-3 py-2 text-left text-[13px] hover:bg-interactive-hover transition-colors flex items-center gap-2 ${
-        active ? 'text-txt-primary' : 'text-txt-secondary'
-      }`}
-    >
-      {active && (
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          className="text-accent-primary flex-shrink-0"
-        >
-          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-        </svg>
-      )}
-      <span className={`truncate ${active ? '' : 'pl-6'}`}>{label}</span>
-    </button>
   );
 }
 

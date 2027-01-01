@@ -15,7 +15,7 @@ export function SectionShell({ title, children }: { title: string; children: Rea
   );
 }
 
-export interface DropdownItemProps {
+interface DropdownItemProps {
   label: string;
   active: boolean;
   onClick: () => void;

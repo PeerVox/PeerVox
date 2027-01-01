@@ -132,7 +132,7 @@ export async function resumeAfkMedia(): Promise<void> {
  * The space mute and deafen a moderator holds on the user in the voice
  * channel they are in. Both false outside a voice channel (a DM call).
  */
-export function getSpaceEnforcementState(): { isSpaceMuted: boolean; isSpaceDeafened: boolean } {
+function getSpaceEnforcementState(): { isSpaceMuted: boolean; isSpaceDeafened: boolean } {
   const { currentVoiceChannelId, spaceMutedUserIds, spaceDeafenedUserIds } = useVoiceStore.getState();
   if (!currentVoiceChannelId) return { isSpaceMuted: false, isSpaceDeafened: false };
   const myId = getMyUserIdForOrigin(getChannelOrigin(currentVoiceChannelId));
@@ -246,7 +246,7 @@ export async function handleScreenShareAction(): Promise<void> {
  * keys the ringing room by DM, so starting while any slot is taken would
  * open a second room.
  */
-export type DmCallSlots = Pick<ReturnType<typeof useVoiceStore.getState>, 'outgoingCall' | 'incomingCall' | 'activeDmCall'>;
+type DmCallSlots = Pick<ReturnType<typeof useVoiceStore.getState>, 'outgoingCall' | 'incomingCall' | 'activeDmCall'>;
 
 /**
  * Whether a new DM call may be started. The one rule every call button reads,
@@ -258,7 +258,7 @@ export function canStartDmCall(state: DmCallSlots): boolean {
 }
 
 /** What a call button asks for besides the call itself. */
-export interface DmCallOptions {
+interface DmCallOptions {
   /** A video call: the camera goes on once the call has connected. */
   withCamera?: boolean;
 }

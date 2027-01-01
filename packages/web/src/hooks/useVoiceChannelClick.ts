@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { useVoiceStore, clampVoiceJoinClickDelay } from '../stores/voiceStore';
 
-export interface VoiceChannelClick {
+interface VoiceChannelClick {
   /** The voice channel whose join confirmation is showing, or null. */
   confirmChannelId: string | null;
   /** Click handler for a voice channel row. */

@@ -28,7 +28,7 @@ type ModalType =
  * than itself (a message): the opener builds it, so the preview offers the
  * same actions as a right click on the image where it was opened.
  */
-export interface ImagePreviewMenuSource {
+interface ImagePreviewMenuSource {
   /** Whoever opened the preview; only it can take the preview back. */
   owner: object;
   /** The whole menu, built when it opens so it reflects the current state. */
@@ -47,7 +47,7 @@ export interface ProfileMemberContext {
 }
 
 /** What the desktop profile card offers beyond the profile itself. */
-export interface ProfileCardOptions {
+interface ProfileCardOptions {
   /**
    * Let the signed-in user change their status from the card. Only the user
    * area at the bottom of the channel sidebar asks for it; the card shows it
@@ -80,7 +80,7 @@ export function bindMobileNavigation(navigation: MobileNavigation) {
   return () => { mobileNavigation = undefined; };
 }
 
-export interface ToastAction {
+interface ToastAction {
   label: string;
   onClick: () => void;
 }

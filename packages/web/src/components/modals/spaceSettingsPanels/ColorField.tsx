@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 /** The colours offered as one click in the role and owner editors. */
-export const PRESET_COLORS = [
+const PRESET_COLORS = [
   '#b9bbbe', '#a5f3c4', '#ffc9a9', '#c4b5fd', '#93c5fd',
   '#fbbf24', '#fda4af', '#f87171', '#60a5fa', '#34d399',
 ];

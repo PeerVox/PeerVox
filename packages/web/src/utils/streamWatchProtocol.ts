@@ -23,7 +23,7 @@
  * Clients that predate a signal ignore it: it matches neither `stream_watch`
  * nor `deafen`.
  */
-export interface StreamWatchPayload {
+interface StreamWatchPayload {
   type: 'stream_watch';
   /**
    * The sharer's user id as the viewer's client lists it. Per instance, so it
@@ -50,7 +50,7 @@ export type ShareSignal = 'stream_republish' | 'stream_resume' | 'stream_stop';
 
 const SHARE_SIGNALS: readonly ShareSignal[] = ['stream_republish', 'stream_resume', 'stream_stop'];
 
-export interface ShareSignalPayload {
+interface ShareSignalPayload {
   type: ShareSignal;
 }
 

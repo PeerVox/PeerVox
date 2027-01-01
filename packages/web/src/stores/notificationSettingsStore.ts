@@ -26,7 +26,7 @@ import { getApiForOrigin } from '../utils/crossStoreResolvers';
  * without import cycles.
  */
 
-export interface NotificationTarget {
+interface NotificationTarget {
   spaceId: string;
   /** null for the space-wide setting. */
   channelId: string | null;

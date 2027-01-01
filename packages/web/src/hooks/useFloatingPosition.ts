@@ -3,7 +3,7 @@ import { layoutPixels, layoutRect } from '../platform/interfaceScale';
 
 export type Placement = 'top' | 'bottom' | 'left' | 'right';
 /** Cross-axis alignment: centred on the anchor, or flush with its leading edge. */
-export type Alignment = 'center' | 'start';
+type Alignment = 'center' | 'start';
 
 /** The subset of DOMRect placement needs — lets callers pass a stored rect. */
 export interface AnchorRect {
@@ -39,13 +39,6 @@ interface UseFloatingPositionResult {
 }
 
 const VIEWPORT_PADDING = 8;
-
-const oppositePlacement: Record<Placement, Placement> = {
-  top: 'bottom',
-  bottom: 'top',
-  left: 'right',
-  right: 'left',
-};
 
 /**
  * Places a floating surface next to an anchor: preferred side first, flipping to

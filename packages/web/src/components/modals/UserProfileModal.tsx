@@ -174,7 +174,7 @@ function UserProfileDialog({ mobileProfile }: { mobileProfile?: Record<string, s
     ) : null;
   }
 
-  const { baseName, domain } = parseFederatedUsername(user.username);
+  const { baseName } = parseFederatedUsername(user.username);
   const displayName = user.displayName ?? baseName;
 
   // Banner. Another instance's assets are absolute URLs

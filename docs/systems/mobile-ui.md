@@ -4,7 +4,6 @@ Source files:
 - `packages/web/src/components/layout/MobileShell.tsx` — Root mobile container: three tabs, screen stack, swipe gesture, browser history sync
 - `packages/web/src/components/layout/MobileScreenStack.tsx` — Push/pop animation state machine with CSS slide transitions
 - `packages/web/src/components/layout/MobileBottomNav.tsx` — Tab bar with unread badge counts, hidden when stack non-empty
-- `packages/web/src/components/layout/MobileNav.tsx` — Legacy hamburger menu (pre-MobileShell), renders only when `isMobile` true
 - `packages/web/src/components/layout/MobileScreenHeader.tsx` — Reusable back-arrow header for pushed screens
 - `packages/web/src/components/layout/MobileChatScreen.tsx` — Channel/DM chat view with MessageList, MessageInput, TypingIndicator
 - `packages/web/src/components/layout/MobileDmsScreen.tsx` — DM list with online friends row, unread indicators, FAB for new DM
@@ -579,16 +578,6 @@ interface MobileFolderSheetProps {
 
 ---
 
-## MobileNav (Legacy)
-
-File: `MobileNav.tsx`
-
-A hamburger-menu component that predates `MobileShell`. It renders a fixed-position toggle button (`z-[120]`) and a backdrop overlay (`z-[35]`). Only renders when `isMobile === true` (via `if (!isMobile) return null`).
-
-This component provides sidebar toggle functionality for contexts where `MobileShell` is not the active layout. It is separate from the MobileShell tab-based navigation.
-
----
-
 ## Safe Area Handling
 
 Several mobile components respect the iOS safe area inset:
@@ -770,8 +759,6 @@ const { sheetStyle, handleProps, isDragging, isClosing, hasInteracted } = useDra
 | Layer | Z-Index | Component |
 |-------|---------|-----------|
 | Stacked screens | `z-10` | MobileScreenStack pushed screens |
-| MobileNav backdrop | `z-[35]` | MobileNav sidebar overlay |
-| MobileNav hamburger | `z-[120]` | MobileNav toggle button |
 | DMs FAB | `z-20` | MobileDmsScreen new DM button |
 | Toast container | `z-[300]` | ToastContainer (positioning differs by mobile state — see Toast Positioning) |
 | Bottom sheets (backdrop) | `z-[300]` | MobileFolderSheet, Add Space sheet, ContextMenu |

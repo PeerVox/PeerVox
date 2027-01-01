@@ -4,7 +4,7 @@ import { useSpaceStore } from '../stores/spaceStore';
 import { useChatStore } from '../stores/chatStore';
 import { useChannelViewerIds } from './useChannelViewerIds';
 
-export interface ChannelMemberList {
+interface ChannelMemberList {
   /** The members to list, in roster order. */
   members: MemberWithUser[];
   /** No list is known yet for the focused channel, nor an earlier one of this space to show meanwhile. */

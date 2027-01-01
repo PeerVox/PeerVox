@@ -23,7 +23,7 @@ export function isRoleCandidate(candidate: MentionCandidate): candidate is RoleM
 export const ROLE_MENTION_CANDIDATE_LIMIT = 5;
 
 /** The owner group as the picker can offer it. */
-export interface OwnerGroupMention {
+interface OwnerGroupMention {
   name: string;
   color: string;
   mentionable: boolean;

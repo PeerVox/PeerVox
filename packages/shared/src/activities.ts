@@ -9,7 +9,7 @@ export const ACTIVITY_LIMITS = {
   MAX_URL_LENGTH: 512,
 } as const;
 
-export const ACTIVITY_PRIORITY: Record<ActivityType, number> = {
+const ACTIVITY_PRIORITY: Record<ActivityType, number> = {
   streaming: 5,
   playing: 4,
   listening: 3,

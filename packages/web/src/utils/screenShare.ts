@@ -22,13 +22,13 @@ import {
 // Types
 // ---------------------------------------------------------------------------
 
-export interface OverdriveOptions {
+interface OverdriveOptions {
   maxBitrate: number;
   maxFramerate: number;
   degradationPreference: RTCDegradationPreference;
 }
 
-export interface ScreenShareBuildResult {
+interface ScreenShareBuildResult {
   capture: { width: number; height: number; frameRate: number };
   publish: {
     videoCodec: 'vp9' | 'h264';
@@ -445,7 +445,7 @@ function isReconnecting(room: Room): boolean {
  */
 let _stopping = false;
 
-export interface PublishScreenShareOptions {
+interface PublishScreenShareOptions {
   /**
    * The desktop source id the capture was taken from, when the app listed it
    * (ScreenShareSetup's `selectedId`). Lets System Audio be added to the
@@ -635,7 +635,7 @@ let _heldAudio: MediaStreamTrack | null = null;
 let _audioGeneration = 0;
 
 /** A loopback capture that has not answered by then is given up on. */
-export const SCREEN_SHARE_AUDIO_CAPTURE_TIMEOUT_MS = 10_000;
+const SCREEN_SHARE_AUDIO_CAPTURE_TIMEOUT_MS = 10_000;
 
 function liveOrNull(track: MediaStreamTrack | null): MediaStreamTrack | null {
   return track && track.readyState === 'live' ? track : null;

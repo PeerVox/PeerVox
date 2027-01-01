@@ -199,9 +199,6 @@
     }
   },
   "packages/web/src/components/auth/RegisterPage.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
@@ -244,17 +241,7 @@
       "count": 1
     }
   },
-  "packages/web/src/components/chat/MessageList.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "packages/web/src/components/chat/OuterSpaceSection.test.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "packages/web/src/components/chat/SearchPopover.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -275,19 +262,11 @@
     }
   },
   "packages/web/src/components/layout/DmSearchBar.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "react-hooks/exhaustive-deps": {
       "count": 1
     },
     "react-hooks/immutability": {
       "count": 1
-    }
-  },
-  "packages/web/src/components/layout/MainContent.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
     }
   },
   "packages/web/src/components/layout/MobileGroupDmInfo.tsx": {
@@ -303,11 +282,6 @@
   "packages/web/src/components/layout/MobileVoiceFullScreen.test.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 6
-    }
-  },
-  "packages/web/src/components/layout/SpaceSidebar.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "packages/web/src/components/modals/AddDmMemberModal.tsx": {
@@ -350,11 +324,6 @@
       "count": 1
     }
   },
-  "packages/web/src/components/modals/UserProfileModal.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "packages/web/src/components/modals/instanceSettingsPanels/FederationPanel.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 3
@@ -390,11 +359,6 @@
       "count": 1
     }
   },
-  "packages/web/src/components/ui/UserProfilePopout.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "packages/web/src/components/voice/SoundController.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -403,11 +367,6 @@
   "packages/web/src/components/voice/VoiceChannel.test.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
-    }
-  },
-  "packages/web/src/components/voice/VoiceControlBar.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "packages/web/src/components/voice/VoiceGrid.test.tsx": {
@@ -426,11 +385,6 @@
     }
   },
   "packages/web/src/hooks/useAudioDevices.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "packages/web/src/hooks/useFloatingPosition.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -463,7 +417,7 @@
       "count": 20
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
+      "count": 1
     }
   },
   "packages/web/src/i18n/formatters.ts": {

@@ -16,7 +16,7 @@ export function canonicalOrigin(value: string): string | null {
 }
 
 /** The two fields of a live `ConnectedInstance` the origin rule reads. */
-export interface LiveInstanceStatus {
+interface LiveInstanceStatus {
   origin: string;
   status: 'connected' | 'connecting' | 'disconnected' | 'error';
 }

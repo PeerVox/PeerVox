@@ -47,13 +47,13 @@ export function myChosenStatus(
   return isChosenUserStatus(user.status) ? user.status : null;
 }
 
-export interface SocketOrigin {
+interface SocketOrigin {
   origin: string;
   isHome: boolean;
 }
 
 /** Whether `userId`, as reported over `socket`, is the account that owns the user's choice. */
-export function speaksForMyStatus(
+function speaksForMyStatus(
   authority: StatusAuthority | null,
   socket: SocketOrigin,
   userId: string,

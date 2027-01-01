@@ -57,7 +57,7 @@ interface DirectoryState {
 }
 
 /** Page size of the directory feed; the proxy and the hub use the same number. */
-export const DIRECTORY_PAGE_SIZE = 50;
+const DIRECTORY_PAGE_SIZE = 50;
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 

@@ -50,8 +50,3 @@ export function deactivate(): void {
   }
   _active = false;
 }
-
-/** Check if the SDP override is currently active. */
-export function isActive(): boolean {
-  return _active;
-}

@@ -20,7 +20,7 @@ import { useDelayedLoading } from '../../hooks/useDelayedLoading';
  * chunk was cached. Tagged so the panel boundary can tell it apart from a bug
  * in a panel, which must still reach the app's own error boundary.
  */
-export class PanelLoadError extends Error {
+class PanelLoadError extends Error {
   constructor(cause: unknown) {
     super('A settings panel failed to load', { cause });
     this.name = 'PanelLoadError';

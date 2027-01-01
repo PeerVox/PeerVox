@@ -18,7 +18,7 @@ import { useSpaceStore } from './spaceStore';
  */
 
 /** One space's fetched rows, keyed by the space origin's user id. */
-export interface SpaceVoiceRoster {
+interface SpaceVoiceRoster {
   readonly users: ReadonlyMap<string, User>;
   /** When the last fetch finished (success or failure); 0 before the first one. */
   readonly fetchedAt: number;

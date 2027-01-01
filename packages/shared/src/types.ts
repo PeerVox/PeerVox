@@ -268,7 +268,7 @@ export interface SpaceWithChannelsAndMembers extends Space {
 
 // ─── Member Types ───────────────────────────────────────────────────────────
 
-export interface Member {
+interface Member {
   spaceId: string;
   userId: string;
   nickname: string | null;
@@ -655,7 +655,7 @@ export interface WebhookSnapshot extends WebhookSettings {
   webhookName?: string;
 }
 
-export interface Message {
+interface Message {
   id: string;
   channelId: string;
   /** Account id, or a virtual webhook:<id> display identity with no user row. */
@@ -2322,7 +2322,6 @@ export interface CheckInviteInvalidResponse {
 export type CheckInviteResponse = CheckInviteValidResponse | CheckInviteInvalidResponse;
 
 export type { DmSystemEvent } from './dmSystemEvents.js';
-export type { ChannelSystemEvent } from './channelSystemEvents.js';
 
 // ─── Federation peer state (docs/systems/federation.md, "Peer state") ────────
 

@@ -18,7 +18,7 @@ import { canOpenAppSystemAudioSource } from './systemAudioSource';
  *   desktop app's PipeWire source (`canOpenAppSystemAudioSource`); the
  *   loopback a client without it uses carries PeerVox's playback.
  */
-export type SystemAudioNoteKey =
+type SystemAudioNoteKey =
   | 'excluded'
   | 'excludedMac'
   | 'includedWindows'
@@ -30,7 +30,7 @@ export type SystemAudioNoteKey =
   | 'legacyLinux'
   | 'browser';
 
-export interface SystemAudioNote {
+interface SystemAudioNote {
   key: SystemAudioNoteKey;
   tone: 'warning' | 'info';
 }

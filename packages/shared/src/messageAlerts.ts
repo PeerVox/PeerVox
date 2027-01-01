@@ -13,7 +13,7 @@ export function contentMentionsAny(content: string, userIds: ReadonlySet<string>
 }
 
 /** What a message mentions, as the reader needs it to decide whether it mentions them. */
-export interface MessageMentionInput {
+interface MessageMentionInput {
   /** The reader's id on the instance that issued the channel. */
   myId: string | undefined;
   /** The reader's role ids in the channel's space on that instance; absent for a DM or an unread roster. */
@@ -33,7 +33,7 @@ export interface MessageMentionInput {
 }
 
 /** How a message mentions its reader. Each is false when it does not. */
-export interface MessageMentions {
+interface MessageMentions {
   /** A `<@id>` token for the reader's id, outside code. */
   direct: boolean;
   /** A stamped `@everyone` or `@here`. */

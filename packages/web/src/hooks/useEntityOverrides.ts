@@ -12,9 +12,9 @@ import {
 } from '../utils/overrideBits';
 
 /** Which kind of entity carries the overrides: the two share one route shape. */
-export type OverrideEntityKind = 'channel' | 'category';
+type OverrideEntityKind = 'channel' | 'category';
 
-export interface EntityOverrides {
+interface EntityOverrides {
   /** The overrides as the server last listed them. */
   overrides: StoredOverride[];
   /** False until the first listing has come back (or failed). */

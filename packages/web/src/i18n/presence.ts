@@ -6,13 +6,13 @@
  * surface that shows it (friends list, profile, member sidebar, status
  * picker) reads the same four `common:states.*` keys.
  */
-export type PresenceKey =
+type PresenceKey =
   | 'common:states.online'
   | 'common:states.idle'
   | 'common:states.doNotDisturb'
   | 'common:states.offline';
 
-export function presenceKey(status: string | null | undefined): PresenceKey {
+function presenceKey(status: string | null | undefined): PresenceKey {
   switch (status) {
     case 'online': return 'common:states.online';
     case 'idle': return 'common:states.idle';

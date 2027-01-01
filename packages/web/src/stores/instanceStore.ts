@@ -172,7 +172,7 @@ function registrationRefusal(err: unknown): RemoteLoginReason | null {
  * when missing, host lowercased, path and trailing slash dropped. Throws
  * `Invalid URL` when the value does not parse.
  */
-export function normalizeOrigin(url: string): string {
+function normalizeOrigin(url: string): string {
   let normalized = url.trim();
 
   // Add https:// if no protocol
@@ -1518,7 +1518,7 @@ export const useInstanceStore = create<InstanceState>((set, get) => ({
 
 // ─── Shared connect path ─────────────────────────────────────────────────────
 
-export type ConnectOutcome =
+type ConnectOutcome =
   | { kind: 'connected'; how: 'new' | 'reconnect' | 'already' | 'resumed' }
   /** No password was typed and no cached session could be resumed: ask for one. */
   | { kind: 'needs-password' }

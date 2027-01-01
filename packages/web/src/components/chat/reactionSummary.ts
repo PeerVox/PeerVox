@@ -13,7 +13,7 @@ export function isOwnReaction(reaction: Reaction, origin: string, self: SelfIden
 }
 
 /** Who reacted with one emoji, as the tooltip says it. */
-export interface ReactorSummary {
+interface ReactorSummary {
   /** The current user is among the reactors. Always named first, as "You". */
   includesYou: boolean;
   /** Everyone else who is named, in the order they reacted. */
@@ -63,7 +63,7 @@ export function summarizeReactors(
 }
 
 /** The tooltip sentence, and where the names sit in it so they can be emphasized. */
-export interface ReactionSentence {
+interface ReactionSentence {
   text: string;
   namesStart: number;
   namesLength: number;

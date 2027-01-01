@@ -20,7 +20,7 @@ import type { Role, MemberWithUser } from '@backspace/shared';
 
 export type Override = StoredOverride;
 
-export interface PermissionsEditorProps {
+interface PermissionsEditorProps {
   entityId: string;
   spaceId: string;
   permDefs: PermissionDef[];

@@ -6,7 +6,7 @@ export interface DeviceChangeRecoveryAudio {
   setStreamOutputDevice(deviceId: string): Promise<void>;
 }
 
-export interface DeviceChangeRecoveryState {
+interface DeviceChangeRecoveryState {
   inputDeviceId: string;
   outputDeviceId: string;
   /** Raw persisted stream sink id. The follow-voice sentinel is passed

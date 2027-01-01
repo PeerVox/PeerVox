@@ -18,7 +18,7 @@ export interface RemoteInstanceInfo {
   federatedRegistrationOpen: boolean;
 }
 
-export interface RemotePasswordStepProps {
+interface RemotePasswordStepProps {
   phase: RemotePasswordPhase;
   instance: RemoteInstanceInfo;
   /**

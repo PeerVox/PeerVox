@@ -7,7 +7,7 @@ import { useVoiceStore } from '../stores/voiceStore';
  * Mirrors the per-space slice of the `ready` payload (see server
  * `ConnectionManager.buildSpaceVoiceState`).
  */
-export interface SpaceVoiceStateSnapshot {
+interface SpaceVoiceStateSnapshot {
   spaceId: string;
   voiceStates: Record<string, string[]>;
   voiceChannelElapsedSeconds: Record<string, number>;

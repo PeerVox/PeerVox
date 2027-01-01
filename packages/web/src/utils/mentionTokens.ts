@@ -15,5 +15,5 @@
  * (`server/src/utils/federationMentions.ts`) uses the same user-token
  * expression.
  */
-export { splitMentions, type MentionPart } from '@backspace/shared/src/mentions';
+export { splitMentions } from '@backspace/shared/src/mentions';
 export { contentMentionsAny } from '@backspace/shared/src/messageAlerts';

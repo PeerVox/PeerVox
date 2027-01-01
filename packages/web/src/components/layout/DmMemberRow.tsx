@@ -14,7 +14,7 @@ import { useUIStore } from '../../stores/uiStore';
 
 export type DmMemberRowAction = 'profile' | 'transfer' | 'kick' | 'remove-friend';
 
-export interface DmMemberRowProps {
+interface DmMemberRowProps {
   member: User;
   /** The instance that issued `member` (the DM's pinned origin). */
   origin: string;

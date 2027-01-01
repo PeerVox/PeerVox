@@ -36,7 +36,7 @@ type PeerOptionalField =
 export type PeerDmChannel = Omit<DmChannel, PeerOptionalField> & Partial<Pick<DmChannel, PeerOptionalField>>;
 
 /** A 1-on-1 DM: no owner, exactly two members. Groups always have an owner. */
-export function isOneOnOneDm(dm: Pick<PeerDmChannel, 'ownerId' | 'members'>): boolean {
+function isOneOnOneDm(dm: Pick<PeerDmChannel, 'ownerId' | 'members'>): boolean {
   return !dm.ownerId && dm.members.length === 2;
 }
 
