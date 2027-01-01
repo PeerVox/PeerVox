@@ -31,7 +31,7 @@ function platformSupportsSinkSelection(): boolean {
   return supported;
 }
 
-export interface OutputDevicePickerProps {
+interface OutputDevicePickerProps {
   /** Persisted device id for this bus ('default' = system default). */
   deviceId: string;
   onSelect: (deviceId: string) => void;

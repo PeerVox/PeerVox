@@ -11,12 +11,12 @@ import type { MessageWithUser, User } from '@backspace/shared';
 
 export const CHANNEL = 'chan-1';
 
-export function user(id: string, username: string): User {
+function user(id: string, username: string): User {
   return { id, username, displayName: null, avatar: null, createdAt: 1 } as unknown as User;
 }
 
 export const me = user('me', 'jasper');
-export const mira = user('u-mira', 'mira');
+const mira = user('u-mira', 'mira');
 
 export function msg(id: string, content: string, extra: Partial<MessageWithUser> = {}): MessageWithUser {
   return {
@@ -82,7 +82,7 @@ export function stackRows(ids: readonly string[], firstY = 0): Record<string, nu
   return rows;
 }
 
-export class BoxResizeObserver {
+class BoxResizeObserver {
   static all: BoxResizeObserver[] = [];
   readonly targets = new Map<Element, ResizeObserverBoxOptions>();
   constructor(readonly callback: ResizeObserverCallback) { BoxResizeObserver.all.push(this); }

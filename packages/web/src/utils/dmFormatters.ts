@@ -123,7 +123,7 @@ export function formatDmPreview(lastMessage: PreviewMessage | null | undefined):
  * `'timeline'`: the full sentence of a timeline row. `'preview'`: the shorter
  * line of a sidebar preview.
  */
-export type DmSystemForm = 'timeline' | 'preview';
+type DmSystemForm = 'timeline' | 'preview';
 
 function resolveDisplayName(user: User | null | undefined): string {
   if (!user) return i18n.t('common:states.unknown');

@@ -98,7 +98,7 @@ export function channelIdsWhere(
 }
 
 /** Whether `entry` belongs to the space `spaceId` as `origin` issued it. */
-export function inSpace(entry: SpaceChannelEntry, spaceId: string, origin: string): boolean {
+function inSpace(entry: SpaceChannelEntry, spaceId: string, origin: string): boolean {
   return entry.spaceId === spaceId && entry.origin === origin;
 }
 
@@ -119,7 +119,7 @@ export function replaceSpaceChannels(
 }
 
 /** The lookup maps readers use, derived from the index and the DM view's pinned origins. */
-export interface ChannelLookups {
+interface ChannelLookups {
   readonly channelToSpaceMap: ReadonlyMap<string, string>;
   readonly channelOriginMap: ReadonlyMap<string, string>;
   readonly voiceChannelIds: ReadonlySet<string>;

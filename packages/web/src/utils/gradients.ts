@@ -5,7 +5,7 @@
 
 import type { AvatarColor } from '@backspace/shared';
 
-export interface GradientEntry {
+interface GradientEntry {
   from: string;      // hex start color
   to: string;        // hex end color
   gradient: string;  // CSS linear-gradient (derived from from/to)
@@ -38,7 +38,7 @@ export const AVATAR_GRADIENT_MAP: Record<AvatarColor, GradientEntry> = {
 };
 
 // ── Space icon gradients (space fallbacks) ──
-export const SPACE_GRADIENTS: GradientEntry[] = [
+const SPACE_GRADIENTS: GradientEntry[] = [
   grad('#ef4444', '#f97316', '#f97316'),   // red-orange
   grad('#ec4899', '#f472b6', '#ec4899'),   // pink
   grad('#14b8a6', '#06b6d4', '#06b6d4'),   // teal-cyan
@@ -57,9 +57,6 @@ export const SPACE_GRADIENT_MAP: Record<AvatarColor, GradientEntry> = {
   lavender: SPACE_GRADIENTS[5]!,   // lavender
   mint:     SPACE_GRADIENTS[6]!,   // mint
 };
-
-// ── Home button (DM / PeerVox) — fixed indigo-purple gradient ──
-export const HOME_GRADIENT: GradientEntry = grad('#6366f1', '#8b5cf6', '#8b5cf6');
 
 /** djb2 hash → stable unsigned 32-bit integer. */
 function hashString(str: string): number {
@@ -99,11 +96,8 @@ export const BANNER_COLOR_PRESETS: string[][] = [
   ['#b45309', '#f59e0b', '#fcd34d'],   // amber
 ];
 
-/** @deprecated Use BANNER_COLOR_PRESETS instead. */
-export const ACCENT_PRESETS: string[] = BANNER_COLOR_PRESETS.map(f => f[1]!);
-
 /** Convert 6-digit hex (#rrggbb) to rgba string. */
-export function hexToRgba(hex: string, alpha: number): string {
+function hexToRgba(hex: string, alpha: number): string {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);

@@ -36,12 +36,12 @@ const CODEC_OPTIONS = [
 ];
 
 /** Whole Mbps when the value is round, otherwise one decimal; the number goes through the locale. */
-export function formatBitrate(bps: number): string {
+function formatBitrate(bps: number): string {
   const mbps = bps % 1_000_000 === 0 ? bps / 1_000_000 : Math.round(bps / 100_000) / 10;
   return i18n.t('common:units.mbps', { value: formatters.formatNumber(mbps) });
 }
 
-export function formatDegradation(pref: RTCDegradationPreference): string {
+function formatDegradation(pref: RTCDegradationPreference): string {
   switch (pref) {
     case 'maintain-resolution': return i18n.t('voice:streamSettings.degradation.maintainResolution');
     case 'maintain-framerate': return i18n.t('voice:streamSettings.degradation.maintainFramerate');
@@ -50,7 +50,7 @@ export function formatDegradation(pref: RTCDegradationPreference): string {
   }
 }
 
-export function formatKbps(kbps: number): string {
+function formatKbps(kbps: number): string {
   if (kbps >= 1000) {
     const mbps = kbps % 1000 === 0 ? kbps / 1000 : Math.round(kbps / 100) / 10;
     return i18n.t('common:units.mbps', { value: formatters.formatNumber(mbps) });
@@ -99,7 +99,7 @@ export function StreamSummary({ className = '' }: { className?: string }) {
  * not get. Turning it off always works; turning it on is offered only where
  * `syncScreenShareAudio` can act on it.
  */
-export function systemAudioSwitch(
+function systemAudioSwitch(
   isScreenSharing: boolean,
   liveAudio: ScreenShareAudioState | null,
   preference: boolean,

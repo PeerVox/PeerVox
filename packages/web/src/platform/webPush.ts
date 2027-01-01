@@ -23,7 +23,7 @@ const STRINGS_CACHE = 'backspace-push-strings';
 const STRINGS_URL = '/__push/strings.json';
 const WORKER_ACTIVATION_TIMEOUT_MS = 15_000;
 
-export type PushEnableResult = 'active' | 'unsupported-instance' | 'failed';
+type PushEnableResult = 'active' | 'unsupported-instance' | 'failed';
 
 interface ActivePush {
   endpoint: string;
@@ -66,7 +66,7 @@ export function activePushOrigins(): string[] {
 }
 
 /** A short, path-safe id for an origin's scope. */
-export function scopeIdFor(origin: string): string {
+function scopeIdFor(origin: string): string {
   if (!origin) return 'home';
   let hash = 0x811c9dc5;
   for (let i = 0; i < origin.length; i++) {

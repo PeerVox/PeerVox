@@ -13,12 +13,12 @@
  * changed, only the deafen/undeafen cue plays. Pure mute toggles (deafen
  * unchanged) still play the mute/unmute cue.
  */
-export interface VoiceMuteState {
+interface VoiceMuteState {
   muted: boolean;
   deafened: boolean;
 }
 
-export type VoiceStateSound = 'mute' | 'unmute' | 'deafen' | 'undeafen' | null;
+type VoiceStateSound = 'mute' | 'unmute' | 'deafen' | 'undeafen' | null;
 
 export function selectVoiceStateSound(
   prev: VoiceMuteState,

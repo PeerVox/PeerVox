@@ -31,7 +31,7 @@ const ALERT_SOUNDS: Record<AlertKind, string | null> = {
  * is, and why no other instance's view of the user counts, is stated in
  * activity-presence.md ("The client's copy of the user's own status").
  */
-export function getSelfStatus(): ChosenUserStatus | null {
+function getSelfStatus(): ChosenUserStatus | null {
   return selectMyChosenStatus(useAuthStore.getState());
 }
 

@@ -15,7 +15,6 @@ import {
   type PendingAttachmentView,
   type PendingBubble,
 } from '../../stores/pendingMessageStore';
-import { Avatar } from '../ui/Avatar';
 import { ProfileAvatar } from '../ui/ProfileAvatar';
 import { AvatarStack } from '../ui/AvatarStack';
 import { useUIStore } from '../../stores/uiStore';

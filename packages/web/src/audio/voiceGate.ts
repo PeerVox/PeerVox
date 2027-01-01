@@ -34,11 +34,11 @@ export const SPEAKING_THRESHOLD_DB = -50;
 /** Time the detector stays open after the level last crossed the threshold. */
 export const HOLD_MS = 300;
 /** Fade-in time when the gate opens. */
-export const ATTACK_MS = 5;
+const ATTACK_MS = 5;
 /** Fade-out time when the gate closes, after the hold. */
 export const RELEASE_MS = 50;
 /** Time constant of the level envelope. */
-export const ENVELOPE_TAU_MS = 10;
+const ENVELOPE_TAU_MS = 10;
 /** Interval between level reports to the main thread. */
 export const REPORT_INTERVAL_MS = 32;
 
@@ -92,7 +92,7 @@ export function resolveVoiceGateConfig(prefs: {
 }
 
 /** Mean square of a buffer expressed in dBFS, floored at `VOICE_LEVEL_FLOOR_DB`. */
-export function meanSquareToDb(meanSquare: number): number {
+function meanSquareToDb(meanSquare: number): number {
   if (!(meanSquare > 0)) return VOICE_LEVEL_FLOOR_DB;
   return Math.max(VOICE_LEVEL_FLOOR_DB, 10 * Math.log10(meanSquare));
 }

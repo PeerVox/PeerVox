@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 /** How long the pointer must sit still before fullscreen chrome fades out. */
-export const POINTER_REVEAL_IDLE_MS = 2500;
+const POINTER_REVEAL_IDLE_MS = 2500;
 
 /**
  * Marks an overlay whose own hit area must not time out from under the

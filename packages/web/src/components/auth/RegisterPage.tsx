@@ -397,8 +397,6 @@ export function RegisterPage() {
   };
 
   const effectiveDisplayName = displayName.trim() || username.trim();
-  const initial = effectiveDisplayName.charAt(0).toUpperCase();
-  const gradient = AVATAR_GRADIENT_MAP[avatarColor];
 
   const isDisabled = isRegistering || retryAfter > 0;
 

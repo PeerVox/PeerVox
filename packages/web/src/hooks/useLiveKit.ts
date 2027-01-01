@@ -231,7 +231,7 @@ export function setCameraSubscription(room: Room | null, targetIdentity: string,
   });
 }
 
-export function parseIdentity(identity: string): { userId: string; username: string } {
+function parseIdentity(identity: string): { userId: string; username: string } {
   const parts = identity.split(':');
   return { userId: parts[0] ?? identity, username: parts[1] ?? identity };
 }

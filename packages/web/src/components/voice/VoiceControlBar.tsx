@@ -16,7 +16,6 @@ import { VoiceChatUnreadDot } from './VoiceChatUnreadDot';
 
 const btnBase = 'w-10 h-10 flex items-center justify-center rounded-full transition-colors';
 const btnDefault = `${btnBase} bg-surface-channel text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary`;
-const btnActive = (color: string) => `${btnBase} bg-${color}/20 text-${color} hover:bg-${color}/30`;
 const btnDisabled = `${btnBase} bg-surface-channel text-accent-amber/[.68] cursor-not-allowed`;
 const btnPaused = `${btnBase} bg-accent-amber/20 text-accent-amber hover:bg-accent-amber/30`;
 const btnActivePrimary = `${btnBase} bg-accent-primary/20 text-accent-primary hover:bg-accent-primary/30`;

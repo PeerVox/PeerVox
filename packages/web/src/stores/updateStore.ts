@@ -21,7 +21,7 @@ import { isElectron } from '../platform/platform';
  *     case, not a hypothetical one.
  */
 
-export interface UpdateStoreState {
+interface UpdateStoreState {
   /** Null until the first snapshot arrives, or forever outside Electron. */
   snapshot: DesktopUpdateSnapshot | null;
   /** The running app's version, for copy like "You are on 1.0.3". */

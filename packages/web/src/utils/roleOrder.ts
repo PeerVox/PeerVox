@@ -66,7 +66,7 @@ export function moveRoleInRankOrder(ranked: readonly Role[], fromIndex: number, 
 }
 
 /** The body of `PATCH /roles/:rid` that moves a role: next to an anchor role, plus `position` for older servers. */
-export type RoleMoveRequest = { position: number; above: string } | { position: number; below: string };
+type RoleMoveRequest = { position: number; above: string } | { position: number; below: string };
 
 /**
  * What to send to move the role at `fromIndex` of `ranked` (rank order) to

@@ -18,7 +18,7 @@ import type { DmChannel } from '@backspace/shared';
  *   copy's, not `origin`'s, so no user id under an alternate id is read
  *   against them.
  */
-export type DmChannelLocation =
+type DmChannelLocation =
   | { kind: 'pinned'; dm: DmChannel }
   | { kind: 'alternate'; dm: DmChannel; origin: string };
 

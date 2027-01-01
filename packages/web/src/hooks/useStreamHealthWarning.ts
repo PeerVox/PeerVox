@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { VoiceConnectionQuality } from '../stores/voiceStore';
 import { VOICE_HEALTH } from '../utils/voiceHealth';
 
-export type StreamHealthWarning =
+type StreamHealthWarning =
   | 'publisherNetwork'
   | 'publisherCpu'
   | 'viewerNetwork'

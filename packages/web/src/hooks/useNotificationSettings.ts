@@ -12,7 +12,7 @@ import {
  * from the space-channel index (client-federation.md, "Channel index and
  * lookup maps"). Undefined for a DM or a channel no listing has named yet.
  */
-export interface SpaceChannelLocation {
+interface SpaceChannelLocation {
   origin: string;
   spaceId: string;
 }

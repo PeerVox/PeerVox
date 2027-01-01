@@ -51,7 +51,7 @@ function notifyDesktop(language: SupportedLanguage): void {
   window.backspace?.setLanguage?.(language);
 }
 
-export interface InitI18nOptions {
+interface InitI18nOptions {
   /** Overrides `navigator.languages`; used by tests and by the desktop shell. */
   browserLanguages?: readonly string[];
   /** Overrides the set of languages detection may pick; tests use it to reach unreleased ones. */

@@ -12,7 +12,7 @@ import type { DmChannel } from '@backspace/shared';
  *   one add nothing.
  * - Friend requests waiting for an answer.
  */
-export interface AppBadgeInput {
+interface AppBadgeInput {
   dmChannels: readonly Pick<DmChannel, 'id'>[];
   channelOriginMap: ReadonlyMap<string, string>;
   unreadChannels: ReadonlySet<string>;

@@ -30,7 +30,7 @@ import { canReorderRoles, rolesInRankOrder } from './roleOrder';
 // and the server, which always has the facts, decides.
 
 /** Where `member` stands in `space`'s role hierarchy. */
-export function standingOf(space: Pick<TaggedSpace, 'id' | 'ownerId'>, member: MemberWithUser): HierarchyStanding {
+function standingOf(space: Pick<TaggedSpace, 'id' | 'ownerId'>, member: MemberWithUser): HierarchyStanding {
   return {
     isOwner: space.ownerId === member.userId,
     isInstanceAdmin: member.user.isAdmin === true,
@@ -50,7 +50,7 @@ export function myUserIdInSpace(space: Pick<TaggedSpace, '_instanceOrigin'>): st
  * roles are the store's role list for the space together with the roles the
  * loaded members hold, so a tie shows even while the role list is not loaded.
  */
-export function spaceRanksRoles(spaceId: string, members: readonly MemberWithUser[]): boolean {
+function spaceRanksRoles(spaceId: string, members: readonly MemberWithUser[]): boolean {
   const byId = new Map<string, Role>();
   for (const role of useSpaceStore.getState().roles) {
     if (role.spaceId === spaceId) byId.set(role.id, role);

@@ -27,7 +27,7 @@ import type { PeerDmChannel } from '../utils/dmConversationKey';
  */
 
 /** Where a copy's key came from. */
-export type DmKeySource =
+type DmKeySource =
   /** A server sent a string. */
   | 'stated'
   /**
@@ -42,7 +42,7 @@ export type DmKeySource =
   | 'unknown';
 
 /** One instance's copy of a conversation. `channel.federatedId` is the key this copy carries, or null. */
-export interface DmCopy {
+interface DmCopy {
   readonly origin: string;
   readonly channel: DmChannel;
   readonly keySource: DmKeySource;
@@ -79,7 +79,7 @@ export interface DmOperation {
   readonly pinMoves: readonly DmPinMove[];
 }
 
-export interface DmUpsert extends DmOperation {
+interface DmUpsert extends DmOperation {
   /** The channel id of the pinned copy of the conversation the copy joined: where the UI navigates. */
   readonly pinnedChannelId: string;
 }

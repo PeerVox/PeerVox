@@ -4,7 +4,7 @@ import i18n from '../../i18n';
 import { formatters } from '../../i18n/formatters';
 import { createPortal } from 'react-dom';
 import { useFloatingPosition } from '../../hooks/useFloatingPosition';
-import { isDmChannel, getChannelOrigin, getApiForOrigin } from '../../stores/spaceStore';
+import { getChannelOrigin, getApiForOrigin } from '../../stores/spaceStore';
 import { WebhookBadge } from './WebhookBadge';
 import { Avatar } from '../ui/Avatar';
 import { highlightMatch } from './searchHighlight';

@@ -636,7 +636,6 @@ export function SpaceSidebar() {
   const folders = useSpaceStore((s) => s.folders);
   const spaceLayout = useSpaceStore((s) => s.spaceLayout);
   const updateSpaceLayout = useSpaceStore((s) => s.updateSpaceLayout);
-  const generateInvite = useSpaceStore((s) => s.generateInvite);
   const leaveSpace = useSpaceStore((s) => s.leaveSpace);
   const showDms = useUIStore((s) => s.showDms);
   const setShowDms = useUIStore((s) => s.setShowDms);

@@ -17,7 +17,7 @@ import { requestNotificationPermission } from '../platform/notifications';
 
 const STORAGE_KEY = 'backspace-desktop-notifications';
 
-export type NotificationPermissionState = NotificationPermission | 'unsupported';
+type NotificationPermissionState = NotificationPermission | 'unsupported';
 
 function readPermission(): NotificationPermissionState {
   if (isElectron()) return 'granted';

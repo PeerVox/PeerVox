@@ -1,6 +1,6 @@
 import { useTransferStore } from '../stores/transferStore';
 
-export interface TransferAttachmentRef {
+interface TransferAttachmentRef {
   attachmentId: string;
   filename: string;
 }

@@ -4,7 +4,6 @@
 export {
   PermissionBits,
   ALL_PERMISSIONS,
-  DEFAULT_EVERYONE_PERMISSIONS,
   hasPermissionBit,
   permissionsToString,
   stringToPermissions,

@@ -17,7 +17,7 @@
  *   stays when the message is unpinned or deleted.
  * - System messages cannot be edited.
  */
-export type ChannelSystemEvent =
+type ChannelSystemEvent =
   | { event: 'channel_poke'; targetUserId: string; targetDisplayName: string }
   | { event: 'message_pinned'; messageId: string };
 

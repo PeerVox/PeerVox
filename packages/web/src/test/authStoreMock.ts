@@ -2,7 +2,7 @@ import type { User } from '@backspace/shared';
 import { isMine, ownRowAt, selfIdentityOf, type IdentityFields, type SelfIdentity } from '../utils/identity';
 
 /** The part of the auth state a test that replaces `stores/authStore` controls. */
-export interface MockAuthState {
+interface MockAuthState {
   user: (Partial<User> & IdentityFields) | null;
   /** The signed-in user's row id per connected instance; see `authStore.myRowIds`. */
   myRowIds?: Map<string, string>;

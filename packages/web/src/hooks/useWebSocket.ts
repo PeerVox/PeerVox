@@ -13,7 +13,7 @@ import { useVoiceStore } from '../stores/voiceStore';
 import { useVoiceChatUnreadStore } from '../stores/voiceChatUnreadStore';
 import { useSocialStore } from '../stores/socialStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import type { ServerEvent, ClientEvent, ActiveCallInfo, Activity, FederatedIdentity, User } from '@backspace/shared';
+import type { ServerEvent, ClientEvent, Activity, FederatedIdentity, User } from '@backspace/shared';
 import { resolveAssetUrl, normalizeUserAssets, normalizeMessageAssets } from '../utils/assetUrls';
 import { broadcastVoiceStatus, broadcastDeafenViaLiveKit } from '../utils/voice';
 import { dmCallCredentialsFrom, dmCallIds, dmCallOrigin, dmCallRefFrom, dmCallRoomKey } from '../utils/dmCall';
@@ -48,10 +48,6 @@ export function getAwaitingApprovalPeerOrigins(): Set<string> {
 // Active peer origins — allowlist for processing DM events from remote instances.
 // Only DMs from peered origins (or the home instance) are processed.
 const activePeerOrigins = new Set<string>();
-
-export function getActivePeerOrigins(): Set<string> {
-  return activePeerOrigins;
-}
 
 // ─── Federation change listeners (for real-time panel updates) ───────────────
 const federationChangeListeners = new Set<() => void>();
@@ -144,8 +140,6 @@ import { buildCallUndeliverableToast } from '../utils/callUndeliverableToast';
 import { peerRejectedToast } from '../utils/peerRejectedToast';
 import { useDmSidebarPinStore } from '../stores/dmSidebarPinStore';
 
-export { buildCallUndeliverableToast };
-
 // ─── Event handling ───────────────────────────────────────────────────────────
 
 const HOME_ORIGIN = '';
@@ -233,7 +227,7 @@ function dmCallEventNames(event: DmCallEventIds, held: readonly string[]): boole
  * event from a server up to 1.9.0 does not say who answered and stops it, as
  * it always did.
  */
-export function acceptStopsRing(event: DmCallEventIds & { answeredBy?: FederatedIdentity }): boolean {
+function acceptStopsRing(event: DmCallEventIds & { answeredBy?: FederatedIdentity }): boolean {
   const { incomingCall } = useVoiceStore.getState();
   if (!incomingCall || !dmCallEventNames(event, dmCallIds(incomingCall))) return false;
   return !event.answeredBy || isMyIdentity(event.answeredBy);
@@ -260,7 +254,7 @@ function handleEvent(origin: string, event: ServerEvent, readyAlreadyDelivered =
   const isHome = origin === HOME_ORIGIN;
   const { setUser } = useAuthStore.getState();
   const { populateFromReady, loadSpaceDetail, currentSpaceId, updateMemberPresence, addMember, removeMember, removeDmChannel, upsertUserView } = useSpaceStore.getState();
-  const { addMessage, addRealtimeMessage, updateMessage, removeMessage, setTyping, clearTyping, onReactionAdded, onReactionRemoved } = useChatStore.getState();
+  const { addRealtimeMessage, updateMessage, removeMessage, setTyping, clearTyping, onReactionAdded, onReactionRemoved } = useChatStore.getState();
   const { addVoiceUser, removeVoiceUser, clearVoiceUsersForOrigin, setVoiceUsers, setVoiceChannelElapsedSeconds, setVoiceUserStatus, clearVoiceUserStatus } = useVoiceStore.getState();
 
   switch (event.type) {
@@ -1628,12 +1622,6 @@ export function disconnectAllRemote(): void {
       disconnectFromOrigin(origin);
     }
   }
-}
-
-/** Read-only home WS connection status — safe to call from any component without managing lifecycle. */
-export function getHomeWsConnected(): boolean {
-  const conn = connections.get(HOME_ORIGIN);
-  return !!conn?.ws && conn.ws.readyState === WebSocket.OPEN;
 }
 
 /**

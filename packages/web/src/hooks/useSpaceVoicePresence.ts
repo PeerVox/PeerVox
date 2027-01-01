@@ -28,7 +28,7 @@ export function useAnySpaceHasVoice(spaces: ReadonlyArray<{ id: string; _instanc
   );
 }
 
-export interface SpaceVoiceUsers {
+interface SpaceVoiceUsers {
   /** Everyone in voice in the space, in `spaceVoiceUserIds` order. */
   userIds: string[];
   /** The member row for an id, or null while it is unknown (fetch pending or failed). */

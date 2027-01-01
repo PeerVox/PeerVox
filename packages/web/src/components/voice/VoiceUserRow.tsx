@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../ui/Avatar';
 
-export interface VoiceUserRowProps {
+interface VoiceUserRowProps {
   userId: string;
   displayName: string;
   avatar: string | null;

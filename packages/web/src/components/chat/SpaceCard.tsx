@@ -17,12 +17,12 @@ export const REQUEST_MESSAGE_MAX_LENGTH = 200;
  * accounts, and the single action hands the entry to the connect flow instead
  * of joining through `useSpaceJoin`.
  */
-export interface OuterCardProps {
+interface OuterCardProps {
   entry: DirectoryEntry;
   onConnect: (entry: DirectoryEntry) => void;
 }
 
-export interface SpaceCardProps {
+interface SpaceCardProps {
   space: TaggedExploreSpace;
   onJoinSuccess: (spaceId: string) => void;
   outer?: OuterCardProps;

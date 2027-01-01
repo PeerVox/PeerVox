@@ -13,7 +13,7 @@ const catalogs = import.meta.glob<Record<string, unknown>>(
 
 const PATH_PATTERN = /^\.\.\/locales\/([^/]+)\/([^/]+)\.json$/;
 
-export interface CatalogPath {
+interface CatalogPath {
   language: string;
   namespace: string;
 }

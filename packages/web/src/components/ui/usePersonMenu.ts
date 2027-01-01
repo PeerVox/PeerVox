@@ -14,7 +14,7 @@ import { openDirectMessage } from '../../utils/openDirectMessage';
 import { runMemberAction } from '../layout/memberMenu/memberSocialActions';
 
 /** Someone met in a channel, as the instance at `origin` issued their row. */
-export interface ChannelPerson {
+interface ChannelPerson {
   user: User;
   origin: string;
   /** Their membership in the channel's space, for the profile's roles. Null outside one. */

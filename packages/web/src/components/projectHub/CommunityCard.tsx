@@ -19,7 +19,7 @@ import { HUB_ACTION, HubCard } from './HubCard';
 // ─── Pure parts ─────────────────────────────────────────────────────────────
 
 /** Where the user stands with the community space, from what the session already holds. */
-export type CommunityStatus = 'member' | 'pending' | 'not-member';
+type CommunityStatus = 'member' | 'pending' | 'not-member';
 
 /**
  * Whether the user is in the community space, has asked to join it, or
@@ -88,13 +88,13 @@ function parseSpace(raw: unknown): DirectoryDocumentSpace | null {
 type ListingFailure = 'unreachable' | 'notListed';
 
 /** The part of a directory document's `instance` the join entry is built from. */
-export interface DirectoryListingInstance {
+interface DirectoryListingInstance {
   name: string;
   federatedRegistrationOpen: boolean;
 }
 
 /** What a directory document says about one space. */
-export type DirectoryListing =
+type DirectoryListing =
   | { ok: true; instance: DirectoryListingInstance; space: DirectoryDocumentSpace }
   | { ok: false; reason: ListingFailure };
 

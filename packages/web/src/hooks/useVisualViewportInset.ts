@@ -56,7 +56,7 @@ import { useEffect, useState } from 'react';
  *   on desktop fallback paths and for the breathing-room toggle (above the
  *   home indicator vs flush with the keyboard).
  */
-export interface VisualViewportInset {
+interface VisualViewportInset {
   /** CSS string for `bottom`: either `var(--safe-bottom)` or `<n>px`. */
   value: string;
   /** True if the soft keyboard is occluding the bottom of the layout viewport. */

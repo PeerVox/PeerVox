@@ -28,7 +28,7 @@ export const EMPTY_ARRANGEMENT: Readonly<TileArrangement> = Object.freeze({
 });
 
 /** How many tiles the stage holds before the user has picked any. */
-export const DEFAULT_STAGE_SIZE = 3;
+const DEFAULT_STAGE_SIZE = 3;
 
 /** The key of the other tile the same participant can have (camera or avatar, and screen share). */
 function counterpartKey(tile: GridTile): string {

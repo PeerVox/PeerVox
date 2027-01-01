@@ -15,7 +15,7 @@ export function visualPixels(value: number): number {
 export const MOBILE_LAYOUT_BREAKPOINT = 768;
 
 /** Physically narrow viewports stay mobile at any scale. Phones are 390-430px. */
-export const NARROW_VIEWPORT_BREAKPOINT = 600;
+const NARROW_VIEWPORT_BREAKPOINT = 600;
 
 export function isMobileViewport(): boolean {
   // Zooming out must not turn a physically narrow phone into the desktop shell.

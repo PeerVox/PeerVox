@@ -16,7 +16,7 @@ import { DEFAULT_OWNER_DISPLAY, type MemberWithUser, type OwnerDisplay, type Rol
 export const OWNER_NAME_COLOR = 'rgb(var(--accent-rose))';
 
 /** What the member list needs to know about a space's owner. */
-export type SpaceOwnerSource = Pick<Space, 'ownerId' | 'ownerDisplay'>;
+type SpaceOwnerSource = Pick<Space, 'ownerId' | 'ownerDisplay'>;
 
 /** The space's owner display, or the defaults from a host that does not keep one. */
 export function ownerDisplayOf(space: Pick<Space, 'ownerDisplay'> | undefined): OwnerDisplay {
@@ -58,7 +58,7 @@ export function roleIsShownApart(role: Pick<Role, 'hoisted'>): boolean {
 }
 
 /** The member's highest role shown apart (`roleIsShownApart`), the one they are listed under; undefined without one. */
-export function memberGroupRole(member: Pick<MemberWithUser, 'roles'>): Role | undefined {
+function memberGroupRole(member: Pick<MemberWithUser, 'roles'>): Role | undefined {
   let top: Role | undefined;
   for (const role of member.roles ?? []) {
     if (roleIsShownApart(role) && (!top || role.position > top.position)) top = role;
@@ -67,7 +67,7 @@ export function memberGroupRole(member: Pick<MemberWithUser, 'roles'>): Role | u
 }
 
 /** Whether `member` owns `space`. */
-export function isSpaceOwner(member: Pick<MemberWithUser, 'userId'>, space: SpaceOwnerSource | undefined): boolean {
+function isSpaceOwner(member: Pick<MemberWithUser, 'userId'>, space: SpaceOwnerSource | undefined): boolean {
   return space !== undefined && member.userId === space.ownerId;
 }
 
@@ -120,7 +120,7 @@ export function hostKeepsOwnerTitle(space: { ownerTitle?: string | null }): bool
  */
 export type MemberGroupKind = 'owner' | 'role' | 'online';
 
-export interface MemberGroup {
+interface MemberGroup {
   key: string;
   kind: MemberGroupKind;
   /** The role name for `kind: 'role'`; null for the translated headings. */

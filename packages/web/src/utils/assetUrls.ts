@@ -1,7 +1,7 @@
 import { getApiForOrigin } from '../stores/spaceStore';
 
 /** Strip /api/uploads/ prefix to get bare filename. No-op for bare filenames and absolute URLs. */
-export function stripUploadPrefix(filename: string): string {
+function stripUploadPrefix(filename: string): string {
   return filename.startsWith('/api/uploads/') ? filename.slice('/api/uploads/'.length) : filename;
 }
 

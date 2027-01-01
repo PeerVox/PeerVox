@@ -24,10 +24,10 @@ import { useChannelViewerIds } from '../hooks/useChannelViewerIds';
  */
 
 /** The owner's default rose in hex, for the mention badge's tint (the member list uses the theme token). */
-export const OWNER_NAME_COLOR = '#fda4af';
+const OWNER_NAME_COLOR = '#fda4af';
 
 /** How many candidates the mention picker shows. */
-export const MENTION_CANDIDATE_LIMIT = 8;
+const MENTION_CANDIDATE_LIMIT = 8;
 
 export interface ChannelUser {
   /** The user's id on the channel's origin: the id a `<@id>` token in this channel carries. */

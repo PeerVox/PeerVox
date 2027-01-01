@@ -256,7 +256,7 @@ export function overrideChangeRefusal(
 // channels and categories".
 
 /** An override row as the private rule reads it: its target and its deny bits. */
-export interface OverrideDenyRow {
+interface OverrideDenyRow {
   targetType: string;
   targetId: string;
   deny: string;
@@ -355,7 +355,7 @@ export function overrideVersion(row: { allow: string; deny: string } | null | un
 // docs/systems/permissions.md, "Channels synced with their category".
 
 /** An override row as the sync reads it: its target and its bits. */
-export interface OverrideSetRow {
+interface OverrideSetRow {
   targetType: string;
   targetId: string;
   allow: string;

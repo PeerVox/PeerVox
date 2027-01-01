@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 
-export interface ComposerState {
+interface ComposerState {
   draftText: string;
   replyTo: { id: string; userId: string; content: string | null } | null;
   stagedTransferIds: string[];

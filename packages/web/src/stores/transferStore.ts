@@ -45,7 +45,7 @@ export interface Transfer {
   bytesWrittenToDisk?: number;
 }
 
-export interface CreateTransferInput {
+interface CreateTransferInput {
   type: TransferType;
   file: { name: string; size: number; mimetype: string };
   tray: boolean;

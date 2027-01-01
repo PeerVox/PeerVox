@@ -27,7 +27,7 @@ import {
  * and written to that instance (docs/systems/sounds.md, "Notification
  * settings").
  */
-export interface NotificationSettingsControlsProps {
+interface NotificationSettingsControlsProps {
   origin: string;
   spaceId: string;
   channelId: string | null;

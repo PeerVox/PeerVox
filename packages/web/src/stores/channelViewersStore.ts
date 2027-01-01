@@ -20,9 +20,9 @@ import { getApiForOrigin } from '../utils/crossStoreResolvers';
  * - `unavailable`: the host gave no list (a host from before the route, or a
  *   refusal): the member list shows every member, as it did before.
  */
-export type ChannelViewersStatus = 'ready' | 'unavailable';
+type ChannelViewersStatus = 'ready' | 'unavailable';
 
-export interface ChannelViewersEntry {
+interface ChannelViewersEntry {
   spaceId: string;
   status: ChannelViewersStatus;
   /** The ids on the space's origin; null when `unavailable`. */

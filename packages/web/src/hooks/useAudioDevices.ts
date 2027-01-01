@@ -18,9 +18,9 @@ import { isAppSystemAudioSource } from '../utils/systemAudioSource';
  * gate output-device labels behind the same microphone permission. So a single
  * permission state covers both lists.
  */
-export type AudioDevicesPermState = 'unknown' | 'granted' | 'prompt' | 'denied';
+type AudioDevicesPermState = 'unknown' | 'granted' | 'prompt' | 'denied';
 
-export interface UseAudioDevicesResult {
+interface UseAudioDevicesResult {
   permState: AudioDevicesPermState;
   inputs: MediaDeviceInfo[];
   outputs: MediaDeviceInfo[];

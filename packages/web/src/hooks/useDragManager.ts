@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect, useMemo, type RefObject } from 'react';
 
-export type DragType = 'channel' | 'category' | 'voiceUser';
+type DragType = 'channel' | 'category' | 'voiceUser';
 
-export interface DragState {
+interface DragState {
   type: DragType;
   dragId: string;
   sourceId?: string; // only for voiceUser — originating channelId

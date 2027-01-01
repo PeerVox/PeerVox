@@ -212,7 +212,7 @@ function resolveName(rawName: string): Resolved | null {
 // ─── Tokenizer ──────────────────────────────────────────────────────────────
 
 /** A run of text as written, or an emoji together with the shortcode it came from. */
-export type EmojiTextToken =
+type EmojiTextToken =
   | { kind: 'text'; text: string }
   | { kind: 'emoji'; text: string; source: string };
 

@@ -4,7 +4,7 @@ import { useSpaceStore } from '../../stores/spaceStore';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
 
 /** What a participant's voice badges show. */
-export interface VoiceStatusBadgeState {
+interface VoiceStatusBadgeState {
   /** Mic off, by the participant or by moderation. */
   muted: boolean;
   /** The mute comes from the space (space mute/deafen, or no SPEAK permission): amber instead of rose. */

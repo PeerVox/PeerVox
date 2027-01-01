@@ -342,8 +342,6 @@ export function DmSearchBar() {
     return () => ro.disconnect();
   }, [active]);
 
-  const showSections = allItems.length > 0 || isSearching || (query.trim().length >= 2 && !isSearching);
-
   const dropdown = active ? createPortal(
     <div
       ref={floatingRef}

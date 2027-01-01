@@ -32,7 +32,7 @@ import { parseFederatedUsername } from '../../utils/identity';
  * component so `useCanonicalUserView` is called once per slot, not inside
  * a variable-length `.map()`.
  */
-export interface AvatarStackProps {
+interface AvatarStackProps {
   /** "Other" members already filtered to exclude self when applicable. */
   members: User[];
   /** The instance that issued the `members` rows ('' = the page's own). */

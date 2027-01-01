@@ -38,7 +38,7 @@ export type LoadAroundResult = 'loaded' | 'not_found' | 'failed';
  * as the kind is known). `loading`: in flight. `failed`: the request ended on
  * `error`. No entry means idle.
  */
-export type ChannelLoadState =
+type ChannelLoadState =
   | { status: 'waiting' }
   | { status: 'loading' }
   | { status: 'failed'; error: unknown };
@@ -194,7 +194,7 @@ export interface RealtimeMessageEvent {
 }
 
 /** How many realtime message events the store keeps (oldest dropped first). */
-export const REALTIME_MESSAGE_EVENT_CAP = 50;
+const REALTIME_MESSAGE_EVENT_CAP = 50;
 
 /**
  * The events `next` gained over `prev`. The buffer is capped, so once it is full

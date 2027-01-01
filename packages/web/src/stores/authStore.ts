@@ -406,7 +406,7 @@ export function getMyUserIdForOrigin(origin: string): string | undefined {
  * instance has not named the user's row: the session row's id means someone
  * else there.
  */
-export function myRowFor(user: User | null, myRowIds: ReadonlyMap<string, string>, origin: string): User | null {
+function myRowFor(user: User | null, myRowIds: ReadonlyMap<string, string>, origin: string): User | null {
   if (!user) return null;
   if (!origin) return user;
   const rowId = myRowIds.get(origin);

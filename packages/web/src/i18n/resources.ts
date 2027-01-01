@@ -47,6 +47,6 @@ export const resources = {
   },
 } as const;
 
-export type Namespace = keyof (typeof resources)['en'];
+type Namespace = keyof (typeof resources)['en'];
 
 export const namespaces = Object.keys(resources.en) as Namespace[];

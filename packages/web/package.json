@@ -22,7 +22,6 @@
     "@backspace/shared": "workspace:*",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
-    "@livekit/components-react": "^2.9.24",
     "@sapphi-red/web-noise-suppressor": "^0.4.1",
     "i18next": "26.4.2",
     "idb": "^8.0.3",
